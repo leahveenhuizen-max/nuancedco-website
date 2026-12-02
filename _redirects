@@ -121,3 +121,15 @@
 
 # Keep site code private
 /netlify/*   /   302!
+
+# Old Grief After Diagnosis course pages, retired 2026-12-02 (replaced by The Archive of You)
+/grief-course/home                 /grief-course/   302!
+/grief-course/home.html            /grief-course/   302!
+/grief-course/login                /grief-course/   302!
+/grief-course/login.html           /grief-course/   302!
+/grief-course/live-sessions        /grief-course/   302!
+/grief-course/live-sessions.html   /grief-course/   302!
+/grief-course/frameworks           /grief-course/   302!
+/grief-course/frameworks.html      /grief-course/   302!
+/grief-course/module-*             /grief-course/   302!
+/grief-course/lesson-*             /grief-course/   302!

@@ -1,7 +1,8 @@
 // Website newsletter signup -> MailerLite "Newsletter" group.
 // Uses the MAILERLITE_API_KEY Netlify environment variable.
 const ML = 'https://connect.mailerlite.com/api';
-const GROUP = 'Newsletter';
+const GROUPS = { archive: 'Archive of You waitlist' };
+const DEFAULT_GROUP = 'Newsletter';
 
 async function ml(path, opts = {}) {
   const res = await fetch(ML + path, {
@@ -29,6 +30,7 @@ export default async (req) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !consent) {
     return back(req.url, safeRet + (safeRet.includes('?') ? '&' : '?') + 'signup=error#newsletter');
   }
+  const GROUP = GROUPS[String(form.get('list') || '')] || DEFAULT_GROUP;
   try {
     const groups = await ml(`/groups?filter[name]=${encodeURIComponent(GROUP)}&limit=25`);
     const g = (groups.data || []).find((x) => x.name === GROUP);
