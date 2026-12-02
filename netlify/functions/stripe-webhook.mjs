@@ -1,12 +1,19 @@
-// Stripe -> MailerLite: when someone pays for the grief course, add them to the right
-// MailerLite group. A MailerLite automation on each group sends the welcome email.
-// Netlify environment variables needed: STRIPE_WEBHOOK_SECRET, MAILERLITE_API_KEY
+// Stripe -> The Archive of You.
+// When someone pays for the Archive (a payment link listed in ARCHIVE_PAYMENT_LINKS):
+//   1. a member account is created in Netlify Identity (invite-only registration),
+//   2. Netlify Identity emails them a link to choose their password (the "recovery" email template,
+//      worded as "Your key to the Archive of You"),
+//   3. they are added to the MailerLite group "Archive of You members", which starts the curator letters.
+// Older course payment links still map to their MailerLite groups so nothing is lost.
+// Netlify environment variables: STRIPE_WEBHOOK_SECRET, MAILERLITE_API_KEY, ARCHIVE_PAYMENT_LINKS (comma separated plink_ ids)
 import crypto from 'node:crypto';
+import { admin, getIdentityConfig } from '@netlify/identity';
 
-const GROUPS = {
+const OLD_GROUPS = {
   plink_1UcHsgS8QGR6JGvqaDyLkeyL: 'Grief course - full',
   plink_1UcHsiS8QGR6JGvqoUKcrUnT: 'Grief course - lessons only',
 };
+const ARCHIVE_GROUP = 'Archive of You members';
 const ML = 'https://connect.mailerlite.com/api';
 
 function validSignature(payload, header, secret) {
@@ -36,6 +43,42 @@ async function groupId(name) {
   return (await ml('/groups', { method: 'POST', body: JSON.stringify({ name }) })).data.id;
 }
 
+async function addToGroup(email, name, group) {
+  const id = await groupId(group);
+  await ml('/subscribers', {
+    method: 'POST',
+    body: JSON.stringify({
+      email,
+      fields: { name: name.split(' ')[0] || '', last_name: name.split(' ').slice(1).join(' ') },
+      groups: [id],
+      status: 'active',
+    }),
+  });
+}
+
+async function grantArchive(email, name, sessionId) {
+  try {
+    await admin.createUser({
+      email,
+      password: crypto.randomBytes(32).toString('base64url'),
+      data: {
+        app_metadata: { roles: ['member'], product: 'archive-of-you', purchased_at: new Date().toISOString(), stripe_session: sessionId },
+        user_metadata: { full_name: name },
+      },
+    });
+  } catch (err) {
+    // Someone who already has an account (a repeat purchase, or a tester) just gets a fresh key email.
+    if (!/already|exist|registered/i.test(String(err && err.message))) throw err;
+  }
+  const cfg = getIdentityConfig();
+  const res = await fetch(`${cfg.url}/recover`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) throw new Error(`Identity recover ${res.status}`);
+}
+
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   const payload = await req.text();
@@ -46,28 +89,26 @@ export default async (req) => {
   if (event.type !== 'checkout.session.completed') return new Response('Ignored', { status: 200 });
 
   const s = event.data.object;
-  const group = GROUPS[s.payment_link];
   const email = s.customer_details && s.customer_details.email;
-  if (!group || !email) return new Response('Not a course purchase', { status: 200 });
+  const name = ((s.customer_details && s.customer_details.name) || '').trim();
+  if (!email) return new Response('No email', { status: 200 });
 
-  const name = (s.customer_details.name || '').trim();
-  const heard = ((s.custom_fields || []).find((f) => f.key === 'heard') || {}).text;
+  const archiveLinks = String(process.env.ARCHIVE_PAYMENT_LINKS || '').split(',').map((x) => x.trim()).filter(Boolean);
   try {
-    const id = await groupId(group);
-    await ml('/subscribers', {
-      method: 'POST',
-      body: JSON.stringify({
-        email,
-        fields: { name: name.split(' ')[0] || '', last_name: name.split(' ').slice(1).join(' ') },
-        groups: [id],
-        status: 'active',
-      }),
-    });
-    console.log('Added', email, 'to', group, heard ? `(heard: ${heard.value})` : '');
+    if (archiveLinks.includes(s.payment_link)) {
+      if (s.payment_status && s.payment_status !== 'paid') return new Response('Not paid yet', { status: 200 });
+      await grantArchive(email, name, s.id);
+      await addToGroup(email, name, ARCHIVE_GROUP);
+      console.log('Archive access granted', s.id);
+      return new Response('OK', { status: 200 });
+    }
+    const group = OLD_GROUPS[s.payment_link];
+    if (!group) return new Response('Not a course purchase', { status: 200 });
+    await addToGroup(email, name, group);
     return new Response('OK', { status: 200 });
   } catch (err) {
     console.error(err);
-    return new Response('MailerLite error', { status: 500 }); // Stripe will retry
+    return new Response('Error', { status: 500 }); // Stripe will retry
   }
 };
 

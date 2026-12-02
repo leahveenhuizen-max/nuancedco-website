@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Archive of You</title>
+<meta name="description" content="Members' entrance to The Archive of You, a self-paced grief course for late-diagnosed autistic, ADHD and AuDHD adults.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6B4570">
+<link rel="manifest" href="/grief-course/archive/manifest.webmanifest">
+<link rel="icon" href="/grief-course/archive/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/grief-course/archive/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Archive of You">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="/grief-course/archive/archive.css">
+</head>
+<body>
+<div id="gate">
+  <svg class="sky" aria-hidden="true" viewBox="0 0 1280 900" preserveAspectRatio="xMidYMax slice">
+    <defs><pattern id="st" width="80" height="44" patternUnits="userSpaceOnUse"><rect width="80" height="44" fill="#4A3830"/><path d="M0 0H80M0 22H80M40 0V22M0 22V44M80 22V44" stroke="#2A1F1A" stroke-width="2" opacity=".55"/></pattern><path id="gl" d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z"/></defs>
+    <circle cx="1040" cy="130" r="54" fill="#EDE6D8"/><circle cx="1060" cy="116" r="54" fill="#6B4570"/>
+    <circle cx="210" cy="90" r="2.5" fill="#EDE6D8"/><circle cx="420" cy="150" r="2" fill="#EDE6D8"/><circle cx="880" cy="70" r="2.5" fill="#EDE6D8"/><circle cx="700" cy="40" r="2" fill="#EDE6D8"/>
+    <path d="M60 900V260h40v-40h40v40h40v-40h40v40h40v-40h40v40h20V900Z" fill="url(#st)"/><path d="M60 260l110-110 110 110Z" fill="#2A1F1A"/><rect x="140" y="330" width="60" height="90" rx="30" fill="#C4963E"/>
+    <path d="M940 900V260h20v-40h40v40h40v-40h40v40h40v-40h40v40h40V900Z" fill="url(#st)"/><path d="M1000 260l110-110 110 110Z" fill="#2A1F1A"/><rect x="1080" y="330" width="60" height="90" rx="30" fill="#C4963E"/>
+    <path d="M340 900V340h40v-40h40v40h40v-40h40v40h40v-40h40v40h40v-40h40v40h40v-40h40v40h40V900Z" fill="url(#st)"/>
+    <g fill="#7A8C6E"><use href="#gl" transform="translate(70 300) rotate(30)"/><use href="#gl" transform="translate(90 360) rotate(-20)"/><use href="#gl" transform="translate(72 430) rotate(50)"/><use href="#gl" transform="translate(360 360) rotate(10)"/><use href="#gl" transform="translate(380 420) rotate(-40)"/><use href="#gl" transform="translate(900 370) rotate(200)"/><use href="#gl" transform="translate(930 430) rotate(160)"/><use href="#gl" transform="translate(1160 300) rotate(140)"/><use href="#gl" transform="translate(1175 360) rotate(190)"/><use href="#gl" transform="translate(1150 420) rotate(120)"/></g>
+    <rect x="0" y="870" width="1280" height="30" fill="#2A1F1A"/>
+  </svg>
+  <div class="gtitle"><span style="font-size:13px;color:#EDE6D8">Nuanced Co. · a grief course for late-diagnosed adults</span><div class="serif" style="font-size:clamp(34px,5vw,46px);font-weight:700">The Archive of You</div></div>
+  <div class="doorway" aria-hidden="true">
+    <div class="frameD"></div>
+    <div class="arch">
+      <div class="glowIn"><div class="lbl" style="color:#F6F1E9">Entrance</div><div class="serif" style="font-size:36px;font-weight:700">The Entrance Hall</div><div style="font-size:15px">Your archive is waiting</div></div>
+      <div class="leafD l"><i></i></div><div class="leafD r"><i></i></div>
+    </div>
+  </div>
+  <div class="signin" id="signin">
+    <h1 id="gateH" class="serif" style="font-size:32px">Welcome back</h1>
+    <form class="gform" id="fLogin" novalidate>
+      <label class="lbl" for="em" style="color:#4A3830">Email</label><input id="em" type="email" autocomplete="email" required>
+      <label class="lbl" for="pw" style="color:#4A3830">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit" style="background:#6B4570;color:#F6F1E9;border-color:#6B4570">Open the door</button>
+      <button class="glink" type="button" id="toForgot">Forgotten your password?</button>
+    </form>
+    <form class="gform" id="fForgot" hidden novalidate>
+      <p class="gmsg">Enter the email you used to buy the course and we'll send you a new key.</p>
+      <label class="lbl" for="em2" style="color:#4A3830">Email</label><input id="em2" type="email" autocomplete="email" required>
+      <button class="btn" type="submit" style="background:#6B4570;color:#F6F1E9;border-color:#6B4570">Send me a new key</button>
+      <button class="glink" type="button" id="toLogin">Back to sign in</button>
+    </form>
+    <form class="gform" id="fSet" hidden novalidate>
+      <p class="gmsg">Choose a password for your archive. At least 8 characters.</p>
+      <label class="lbl" for="np1" style="color:#4A3830">New password</label><input id="np1" type="password" autocomplete="new-password" minlength="8" required>
+      <label class="lbl" for="np2" style="color:#4A3830">Type it again</label><input id="np2" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn" type="submit" style="background:#6B4570;color:#F6F1E9;border-color:#6B4570">Save and open the door</button>
+    </form>
+    <div class="gform" id="fWelcome" hidden>
+      <p class="gmsg" id="welcomeTxt">Your archive is just as you left it. Go at your own pace today.</p>
+      <button class="btn" type="button" id="openDoor" style="background:#6B4570;color:#F6F1E9;border-color:#6B4570">Open the door</button>
+      <button class="glink" type="button" id="notMe">Not you? Sign out</button>
+    </div>
+    <div class="gform" id="fIn" hidden>
+      <p class="gmsg">The door is open.</p>
+      <button class="btn" type="button" id="stepIn" style="background:#6B4570;color:#F6F1E9;border-color:#6B4570">Step inside</button>
+    </div>
+    <p class="gerr" id="gErr" role="alert" aria-live="assertive"></p>
+    <p style="font-size:13px;color:#4A3830;margin:0">Not a member yet? <a href="/grief-course/" style="color:#6B4570">About the Archive</a></p>
+  </div>
+  <div class="gsupport">Need support now? Lifeline 13 11 14 · Beyond Blue 1300 22 4636 · 000</div>
+</div>
+
+
+<div id="app">
+  <header class="top">
+    <div class="brand">The Archive of You</div>
+    <div class="tools">
+      <span class="saved" id="saved" aria-live="polite"></span>
+      <div class="seg" role="group" aria-label="Text size"><button id="smaller" aria-label="Smaller text">A-</button><button id="bigger" aria-label="Larger text">A+</button></div>
+      <button class="btn ghost" id="sound">Sound: off</button>
+      <button class="btn ghost" data-act="settings">Settings</button>
+    </div>
+  </header>
+  <svg id="ivy" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="shell">
+    <nav class="side" aria-label="Archive menu" id="side"></nav>
+    <main id="main" tabindex="-1"><p class="loading">Lighting the candles...</p></main>
+  </div>
+  <button class="btn" id="help">Need support now?</button>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgH">
+  <h2 id="dlgH">You don't have to hold this alone</h2>
+  <p style="margin:12px 0" class="muted">This course is education and reflection, not therapy or a crisis service. If you are in danger, call 000.</p>
+  <p><b>Emergency</b> <a href="tel:000">000</a><br><b>Lifeline (24/7)</b> <a href="tel:131114">13 11 14</a><br><b>Suicide Call Back Service (24/7)</b> <a href="tel:1300659467">1300 659 467</a><br><b>Beyond Blue</b> <a href="tel:1300224636">1300 22 4636</a><br><b>13YARN</b> <a href="tel:139276">13 92 76</a><br><b>QLife</b> <a href="tel:1800184527">1800 184 527</a></p>
+  <p style="margin:12px 0" class="muted">You can also close the archive and come back another day. Everything you've made will be here. <a href="/grief-course/support">More support options</a></p>
+  <button class="btn" id="dlgClose">Close</button>
+</dialog>
+<dialog id="confirmDlg" aria-labelledby="cH">
+  <h2 id="cH">Clear your whole archive?</h2>
+  <p style="margin:12px 0">This permanently deletes your exhibits, Study entries, Treasury and statement. It can't be undone. Your account and course access stay.</p>
+  <div class="row"><button class="btn danger" id="confirmYes">Yes, clear everything</button><button class="btn ghost" id="confirmNo">Keep my archive</button></div>
+</dialog>
+<script type="module" src="/grief-course/archive/app.js"></script>
+</body>
+</html>

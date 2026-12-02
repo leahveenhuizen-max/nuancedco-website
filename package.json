@@ -1,0 +1,9 @@
+{
+  "name": "nuancedco-website",
+  "private": true,
+  "description": "Nuanced Co. website. Dependencies are for the Netlify Functions behind The Archive of You.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12",
+    "@netlify/identity": "2.0.1"
+  }
+}

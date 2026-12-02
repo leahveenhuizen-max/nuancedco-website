@@ -1,0 +1,16 @@
+{
+  "name": "The Archive of You",
+  "short_name": "Archive of You",
+  "description": "A self-paced grief course for late-diagnosed autistic, ADHD and AuDHD adults, by Nuanced Co.",
+  "id": "/grief-course/archive/",
+  "start_url": "/grief-course/archive/",
+  "scope": "/grief-course/archive/",
+  "display": "standalone",
+  "background_color": "#F6F1E9",
+  "theme_color": "#6B4570",
+  "lang": "en-AU",
+  "icons": [
+    { "src": "/grief-course/archive/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/grief-course/archive/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

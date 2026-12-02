@@ -31,3 +31,4 @@ env/
 pdf-exports/
 pdf-tools/node_modules/
 pdf-tools/build/
+node_modules
