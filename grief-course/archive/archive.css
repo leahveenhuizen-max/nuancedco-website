@@ -218,3 +218,50 @@ dialog::backdrop{background:rgba(30,22,18,.6)}
 .mood span{font-size:34px}.mood[aria-pressed=true]{border-color:var(--pur);background:color-mix(in srgb,var(--pur) 12%,var(--card))}
 .moodr{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 @media (prefers-reduced-motion:reduce){.flip .face{transition:none}.arrive{animation:none}}
+/* ---------- version 4: atmosphere and ceremony ---------- */
+#atmos{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#atmos .win{position:absolute;left:-10vw;top:-20vh;width:70vw;height:80vh;background:radial-gradient(closest-side,rgba(255,226,170,.42),rgba(255,226,170,0));animation:breathe 9s ease-in-out infinite;transform:translateY(var(--py,0))}
+#atmos .beam{position:absolute;top:-30vh;width:16vw;height:170vh;background:linear-gradient(180deg,rgba(255,236,196,.28),rgba(255,236,196,0) 75%);transform:rotate(-24deg);filter:blur(10px);transform-origin:top;animation:drift 14s ease-in-out infinite alternate}
+#atmos .b1{left:6vw}#atmos .b2{left:20vw;width:9vw;opacity:.7;animation-delay:-5s}#atmos .b3{left:33vw;width:6vw;opacity:.5;animation-delay:-9s}
+#atmos .glow{position:absolute;bottom:-14vh;width:44vh;height:44vh;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--room,#C4963E) 40%,rgba(232,194,122,.5)),transparent);animation:flick 3.2s ease-in-out infinite}
+#atmos .g1{left:-10vh}#atmos .g2{right:-10vh;animation-delay:-1.4s}
+#atmos .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(42,31,26,.28) 100%),linear-gradient(180deg,transparent 60%,color-mix(in srgb,var(--room,#7A8C6E) 14%,transparent));transition:background 1s}
+#motes{position:absolute;inset:0}
+@keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes drift{from{transform:rotate(-26deg) translateX(0)}to{transform:rotate(-21deg) translateX(3vw)}}
+@keyframes flick{0%,100%{opacity:.55;transform:scale(1)}20%{opacity:.7}35%{opacity:.5;transform:scale(1.04)}60%{opacity:.75}80%{opacity:.6;transform:scale(.98)}}
+header.top,#ivy,.shell{position:relative;z-index:2}
+.scene{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 30%,#2A1F1A),color-mix(in srgb,var(--hc) 18%,#F6F1E9));padding:18px 0 0}
+.scene .sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,231,180,.55),transparent 60%)}
+.scene .rays{position:absolute;inset:-20%;background:repeating-conic-gradient(from 200deg at 50% -10%,rgba(255,236,196,.16) 0 4deg,transparent 4deg 12deg);animation:raysmove 20s linear infinite}
+@keyframes raysmove{to{transform:rotate(6deg)}}
+.scene .hallart{position:relative;background:transparent!important;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.scene .archf{position:absolute;inset:0;border:14px solid #2A1F1A;border-radius:50% 50% 14px 14px / 34% 34% 14px 14px;opacity:.85;pointer-events:none}
+.scene .flick{position:absolute;bottom:10px;width:14px;height:22px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 70%,#FFF3D6,#E8A43E 60%,transparent 70%);box-shadow:0 0 22px 10px rgba(232,164,62,.45);animation:flick 1.8s ease-in-out infinite}
+.scene .f1{left:9%}.scene .f2{right:9%;animation-delay:-.7s}
+.castle .litglow{filter:blur(8px);animation:halo 3s ease-in-out infinite}
+#ceremony,#finale{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#120C09;opacity:0;transition:opacity .7s ease;overflow:hidden;color:#F6F1E9}
+#ceremony.on,#finale.on{opacity:1}
+#ceremony .spot{position:absolute;left:50%;top:-10%;width:90vmin;height:120vmin;translate:-50% 0;background:conic-gradient(from 160deg at 50% 0%,transparent 0deg,rgba(255,236,196,.32) 14deg,rgba(255,236,196,.32) 26deg,transparent 40deg);filter:blur(6px);opacity:0;transition:opacity 1.2s .3s}
+#ceremony.on .spot{opacity:1}
+#ceremony .stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:20px;max-width:560px}
+#ceremony .gilt.big{width:min(320px,70vw);aspect-ratio:4/5;transform:translateY(-60vh);transition:transform 1.1s cubic-bezier(.2,1.3,.4,1) .4s;gap:10px}
+#ceremony.on .gilt.big{transform:none}
+#ceremony .gilt .cap{font-size:24px}#ceremony .gilt .then{font-size:13px;opacity:.7;font-style:normal}
+#ceremony .hungtxt{font-size:30px;margin:6px 0 0}#ceremony .count{margin:0;color:#EDE6D8}
+#ceremony .btn.ghost,#finale .btn.ghost{background:transparent;color:#F6F1E9;border-color:#F6F1E9}
+#ceremony .btn,#finale .btn{background:#C4963E;border-color:#C4963E;color:#2A1F1A}
+.sparks{position:absolute;left:50%;top:45%;width:0;height:0;pointer-events:none}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;opacity:0;animation:spark 1.6s ease-out forwards}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+#finale .finale-in{position:relative;z-index:2;text-align:center;max-width:640px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transform:translateY(20px);transition:all 1.2s 1.6s}
+#finale.on .finale-in{opacity:1;transform:none}
+#finale h2{font-size:clamp(40px,7vw,72px);margin:0;color:#FFF3D6}
+#finale blockquote{font-size:24px;line-height:1.35;margin:0;color:#F6F1E9}
+#finale .chand{position:absolute;top:-8vh;width:30vmin;height:30vmin;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,196,.9),rgba(232,194,122,.35) 40%,transparent);opacity:0;transform:scale(.4);transition:all 1.4s}
+#finale .c1{left:10%;transition-delay:.3s}#finale .c2{left:50%;translate:-50% 0;transition-delay:.7s;width:40vmin;height:40vmin}#finale .c3{right:10%;transition-delay:1.1s}
+#finale.on .chand{opacity:1;transform:none}
+#finale .sparks{left:0;top:0;width:100%;height:100%}
+.leaf{position:absolute;top:-4vh;width:10px;height:16px;border-radius:0 80% 0 80%;opacity:.9;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){#atmos *{animation:none!important}.scene .rays,.scene .flick{animation:none}#ceremony .gilt.big{transition:none;transform:none}}

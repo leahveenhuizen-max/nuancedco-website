@@ -99,7 +99,7 @@ async function api(path, opts = {}) {
 }
 async function enter() {
   $('gate').style.display = 'none'; $('app').style.display = 'block';
-  ivy();
+  ivy(); atmosInit();
   try {
     const [course, mine] = await Promise.all([api('/api/course'), api('/api/archive')]);
     D = { L: Object.fromEntries(Object.entries(course.lessons).map(([k, v]) => [k, v])), H: course.halls, P: course.prompts };
@@ -241,7 +241,7 @@ function viewTreasury() {
 }
 function viewOpening() {
   const hungIds = all().filter((id) => S.done[id] && S.ex[id]);
-  main.innerHTML = `<div class="title"><span class="kick">Finale · Opening Night</span><h1>Your life, re-captioned</h1><p class="intro">Every exhibit you have hung, every treasure you have found. Write your artist statement, then open the doors, even if the only guest is you.</p></div>
+  main.innerHTML = `<div class="title"><span class="kick">Finale · Opening Night</span><h1>Your life, re-captioned</h1><div class="row"><button class="btn" data-act="lights">Raise the lights</button></div><p class="intro">Every exhibit you have hung, every treasure you have found. Write your artist statement, then open the doors, even if the only guest is you.</p></div>
   <section class="panel"><label class="lbl" for="tStmt">Your artist statement</label><textarea id="tStmt" placeholder="Here is who I am, in my own words...">${esc(S.statement)}</textarea><div class="row noprint"><button class="btn ghost" data-act="stmt">Save my statement</button><button class="btn ghost" data-act="print">Print or save as PDF</button><button class="btn ghost" data-act="download">Download as a text file</button><span id="flash" class="resting" aria-live="polite"></span></div>${S.statement ? `<p class="serif" style="font-size:22px;display:none" id="stmtPrint">${esc(S.statement)}</p>` : ''}</section>
   <section class="panel" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:18px">${chest(110)}<div style="flex:1 1 260px"><h2>The Treasury</h2><div class="grid" style="margin-top:10px">${S.treasures.map((t) => `<article class="treasure"><p>${esc(t.text)}</p></article>`).join('') || '<p class="muted">Treasures you add will be shown here.</p>'}</div></div></section>
   <div class="title"><h2>The exhibition · ${hungIds.length} of ${all().length} hung</h2></div>
@@ -268,6 +268,7 @@ function viewSettings() {
 
 function render(focus) {
   document.documentElement.style.setProperty('--fs', S.fs);
+  setRoom();
   side();
   ({ arrive: viewArrive, map: viewMap, welcome: viewWelcome, hall: viewHall, lesson: viewLesson, study: viewStudy, treasury: viewTreasury, opening: viewOpening, meet: viewMeet, settings: viewSettings })[S.view]();
   if (focus) { main.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) {} }
@@ -316,6 +317,9 @@ document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b || !S) return;
   const a = b.dataset.act;
   if (S.view === 'lesson' && ACT[S.lesson] && actClick(a)) return;
+  if (a === 'cclose') { closeCeremony(); return; }
+  if (a === 'cmap') { closeCeremony('map'); return; }
+  if (a === 'lights') { raiseLights(); return; }
   if (a.startsWith('mood:')) { S.mood = { date: new Date().toDateString(), v: a.slice(5) }; change(); return; }
   if (a === 'arrive') { S.view = 'arrive'; change(true); return; }
   if (a === 'helpme') { $('dlg').showModal(); return; }
@@ -326,7 +330,7 @@ document.addEventListener('click', async (ev) => {
   if (a.startsWith('hall:')) { S.view = 'hall'; S.hall = +a.slice(5); change(true); }
   else if (a.startsWith('lesson:')) { S.welcomed = true; S.lesson = a.slice(7); S.hall = hallOf(S.lesson); S.view = 'lesson'; S.last = S.lesson; S.pi = 0; try { speechSynthesis.cancel(); } catch (e) {} change(true); }
   else if (['map', 'welcome', 'study', 'treasury', 'opening', 'meet', 'settings'].includes(a)) { S.view = a; change(true); }
-  else if (a === 'hang') { const L = D.L[S.lesson]; S.ex[S.lesson] = { then: $('tThen').value.trim() || L.exhibit.then, now: $('tNow').value.trim() || L.exhibit.now }; S.done[S.lesson] = true; justHung = S.lesson; change(); }
+  else if (a === 'hang') { const L = D.L[S.lesson]; S.ex[S.lesson] = { then: $('tThen').value.trim() || L.exhibit.then, now: $('tNow').value.trim() || L.exhibit.now }; S.done[S.lesson] = true; justHung = S.lesson; change(); ceremonyHang(S.lesson); }
   else if (a === 'unhang') { S.done[S.lesson] = false; change(); }
   else if (a === 'rest') { S.ex[S.lesson] = Object.assign({}, S.ex[S.lesson], { rest: true, then: $('tThen').value, now: $('tNow').value }); change(); }
   else if (a === 'nextp') { S.pi++; render(); }
@@ -412,7 +416,8 @@ function viewMap() {
     const label = `${kick}: ${name}. ${hl ? `${d} of ${n} exhibits hung.` : ''}${isNext ? ' Suggested next.' : ''}${hl && r.hall === here ? ' You are here.' : ''}`;
     return `<g class="room${isNext ? ' next' : ''}" role="button" tabindex="0" data-act="${r.act}" aria-label="${esc(label)}">
       ${isNext ? `<rect class="halo" x="${r.x - 8}" y="${r.y - 8}" width="${r.w + 16}" height="${r.h + 16}" rx="22" fill="none" stroke="#C4963E" stroke-width="3"/>` : ''}
-      <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="#F6F1E9" stroke="${c}" stroke-width="3"/>
+      ${hl && d === n ? `<rect class="litglow" x="${r.x - 14}" y="${r.y - 14}" width="${r.w + 28}" height="${r.h + 28}" rx="28" fill="#E8C27A" opacity=".45"/>` : ''}
+      <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="${hl && d === n ? '#FFF3D6' : '#F6F1E9'}" stroke="${c}" stroke-width="3"/>
       <rect x="${r.x}" y="${r.y}" width="${r.w}" height="22" rx="16" fill="${c}"/><rect x="${r.x}" y="${r.y + 12}" width="${r.w}" height="10" fill="${c}"/>
       <text x="${r.x + r.w / 2}" y="${r.y + 16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F6F1E9">${esc(kick.toUpperCase())}</text>
       <text x="${r.x + r.w / 2}" y="${r.y + 43}" text-anchor="middle" font-family="Cormorant Garamond" font-size="${name.length > 20 ? 16.5 : 19}" font-weight="700" fill="#2A1F1A">${esc(name.replace(/^The /, ''))}</text>
@@ -507,7 +512,7 @@ function tour(n) {
 /* ---------- room entrances ---------- */
 function roomCard(i) {
   const hl = D.H[i], nx = hl.ids.find((id) => !S.done[id]) || hl.ids[0];
-  return `<section class="panel roomcard" style="--hc:${HX[i].c}">${hallArt(i)}
+  return `<section class="panel roomcard" style="--hc:${HX[i].c}">${sceneHead(i)}
   <div class="roomgrid"><div><span class="lbl">In this room</span><p>${hl.ids.length} lessons · ${esc(HX[i].time)}</p></div><div><span class="lbl">How it might feel</span><p>${esc(HX[i].feel)}</p></div><div><span class="lbl">A care note</span><p>${esc(HX[i].care)}</p></div></div>
   <div class="row"><button class="btn" data-act="lesson:${nx}">${hallDone(hl) ? 'Continue' : 'Begin'} with ${esc(D.L[nx].title)}</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;
 }
@@ -595,6 +600,74 @@ document.addEventListener('input', (ev) => {
   if (ev.target.id === 'aLetter') { A(S.lesson).text = ev.target.value; queueSave(); }
   if (ev.target.dataset && ev.target.dataset.tide !== undefined) { const st = A(S.lesson); st.t = st.t || {}; st.t[ev.target.dataset.tide] = ev.target.value; queueSave(); }
 });
+
+/* ================= Version 4: atmosphere and ceremony ================= */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function atmosInit() {
+  if ($('atmos')) return;
+  const a = document.createElement('div'); a.id = 'atmos'; a.setAttribute('aria-hidden', 'true');
+  a.innerHTML = '<div class="win"></div><div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div><div class="glow g1"></div><div class="glow g2"></div><div class="vig"></div><canvas id="motes"></canvas>';
+  document.body.prepend(a);
+  if (RM) return;
+  const c = $('motes'), x = c.getContext('2d'); let W, H; const P = [];
+  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  for (let i = 0; i < 46; i++) P.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, vx: (Math.random() - 0.3) * 0.00012, vy: -0.00004 - Math.random() * 0.0001, p: Math.random() * 6.28 });
+  (function tick(t) {
+    x.clearRect(0, 0, W, H);
+    for (const m of P) {
+      m.x += m.vx; m.y += m.vy; m.p += 0.01; if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); } if (m.x > 1.02) m.x = -0.02;
+      const al = 0.25 + Math.sin(m.p) * 0.2, inBeam = m.x < 0.55 ? 1 : 0.45;
+      x.beginPath(); x.arc(m.x * W, m.y * H, m.r, 0, 6.28); x.fillStyle = `rgba(255,236,190,${(al * inBeam).toFixed(3)})`; x.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+  addEventListener('scroll', () => { const y = scrollY; a.style.setProperty('--py', (y * -0.08).toFixed(1) + 'px'); }, { passive: true });
+}
+function setRoom() {
+  const c = (S.view === 'hall' || S.view === 'lesson') ? HX[S.hall].c : S.view === 'opening' ? '#C4963E' : S.view === 'arrive' || S.view === 'welcome' ? '#6B4570' : '#7A8C6E';
+  document.documentElement.style.setProperty('--room', c);
+}
+function sceneHead(i) {
+  return `<div class="scene" style="--hc:${HX[i].c}"><div class="sky"></div><div class="rays"></div>${hallArt(i, 150)}<div class="archf"></div><span class="flick f1"></span><span class="flick f2"></span></div>`;
+}
+/* ceremony: hanging an exhibit */
+function burst(host, n = 60, gold = true) {
+  if (RM) return;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'); s.className = 'spark';
+    const ang = Math.random() * Math.PI * 2, d = 80 + Math.random() * 260;
+    s.style.setProperty('--dx', (Math.cos(ang) * d).toFixed(0) + 'px'); s.style.setProperty('--dy', (Math.sin(ang) * d - 60).toFixed(0) + 'px');
+    s.style.animationDelay = (Math.random() * 0.3).toFixed(2) + 's'; s.style.background = gold ? (i % 3 ? '#E8C27A' : '#F6F1E9') : (i % 2 ? '#C07A8A' : '#9668A4');
+    host.appendChild(s);
+  }
+}
+function ceremonyHang(id) {
+  const L = D.L[id], e = S.ex[id], hi = hallOf(id), hl = D.H[hi], full = hallDone(hl) === hl.ids.length;
+  const o = document.createElement('div'); o.id = 'ceremony'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Your exhibit is hung');
+  o.innerHTML = `<div class="spot"></div><div class="stage"><div class="gilt big"><span class="n">${esc(L.exhibit.name)}</span><span class="cap">${esc(e.now)}</span><span class="then">Once: "${esc(e.then)}"</span></div><div class="plinth">${candle(true, true)}</div>
+  <p class="serif hungtxt">Hung in ${esc(hl.name)}</p><p class="count">${doneAll()} of ${all().length} exhibits in your archive${full ? `<br><b>${esc(hl.name)} is complete. Its windows are lit.</b>` : ''}</p>
+  <div class="row" style="justify-content:center"><button class="btn" data-act="cclose">Return to the hall</button>${full ? '<button class="btn ghost" data-act="cmap">See it glow on the map</button>' : ''}</div></div><div class="sparks"></div>`;
+  document.body.appendChild(o);
+  requestAnimationFrame(() => o.classList.add('on'));
+  setTimeout(() => burst(o.querySelector('.sparks'), full ? 110 : 60), 900);
+  setTimeout(() => o.querySelector('.btn').focus(), 1200);
+}
+function closeCeremony(to) { const o = $('ceremony'); if (o) o.remove(); const f = $('finale'); if (f) f.remove(); if (to) { S.view = to; change(true); } }
+/* ceremony: Opening Night */
+function raiseLights() {
+  const o = document.createElement('div'); o.id = 'finale'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Opening Night');
+  const n = doneAll();
+  o.innerHTML = `<div class="chand c1"></div><div class="chand c2"></div><div class="chand c3"></div><div class="finale-in"><span class="kick" style="color:#E8C27A">Opening Night</span><h2 class="serif">The doors are open</h2>
+  ${S.statement ? `<blockquote class="serif">${esc(S.statement)}</blockquote>` : '<p>Your exhibition is open, even if the only guest is you.</p>'}
+  <p>${n} exhibit${n === 1 ? '' : 's'} on the walls · ${S.treasures.length} treasure${S.treasures.length === 1 ? '' : 's'} in the vault</p><button class="btn" data-act="cclose">Walk through your exhibition</button></div><div class="sparks"></div>`;
+  document.body.appendChild(o);
+  requestAnimationFrame(() => o.classList.add('on'));
+  const sp = o.querySelector('.sparks');
+  if (!RM) for (let i = 0; i < 70; i++) { const l = document.createElement('i'); l.className = 'leaf'; l.style.left = (Math.random() * 100).toFixed(1) + '%'; l.style.animationDelay = (1 + Math.random() * 4).toFixed(2) + 's'; l.style.animationDuration = (5 + Math.random() * 5).toFixed(1) + 's'; l.style.background = ['#C4963E', '#E8C27A', '#7A8C6E', '#C07A8A'][i % 4]; sp.appendChild(l); }
+  setTimeout(() => o.querySelector('.btn').focus(), 1500);
+}
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ($('ceremony') || $('finale'))) closeCeremony(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/grief-course/archive/sw.js', { scope: '/grief-course/archive/' }).catch(() => {});
 boot();
