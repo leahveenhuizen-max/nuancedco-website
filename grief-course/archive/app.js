@@ -107,7 +107,7 @@ async function enter() {
     const server = mine.state;
     S = Object.assign(fresh(), (local && server && (local.savedAt || '') > (server.savedAt || '')) ? local : (server || local || {}));
     if (!S.act) S.act = {};
-    if (!S.welcomed) S.view = 'welcome';
+    if (!S.welcomed) S.view = 'welcome'; else if (!S.mood || S.mood.date !== new Date().toDateString()) S.view = 'arrive';
     if (!server && local) queueSave();
     render(true);
   } catch (e) {
@@ -174,6 +174,7 @@ function side() {
   D.H.forEach((hl, i) => { h += item(`<span class="muted">${esc(hl.kicker)}</span> · <b>${esc(hl.name)}</b>`, hallDone(hl) + '/' + hl.ids.length, (S.view === 'hall' || S.view === 'lesson') && S.hall === i, 'hall:' + i); });
   h += item('<span class="muted">Finale</span> · <b>Opening Night</b>', '', S.view === 'opening', 'opening');
   h += '<div class="grp">About</div>';
+  h += item('How am I arriving?', S.mood && S.mood.date === new Date().toDateString() ? MOODS[S.mood.v].h : '', S.view === 'arrive', 'arrive');
   h += item('Welcome letter', '', S.view === 'welcome', 'welcome');
   h += item('Meet Leah', '', S.view === 'meet', 'meet');
   h += `<div class="alcove">${cutting(64)}<div><b class="serif" style="font-size:20px">Your cutting</b><p class="muted" style="font-size:14px">${doneAll()} of ${all().length} exhibits hung. Roots growing.</p></div></div>`;
@@ -207,7 +208,11 @@ function viewLesson() {
   const hung = S.done[id] && e.now, fresh = justHung === id; justHung = null;
   const canSpeak = 'speechSynthesis' in window;
   main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.name)} · Lesson ${id}</span><h1>${esc(L.title)}</h1><p class="meta">Lesson ${idx + 1} of ${ids.length} · about 15 minutes · <button class="link" data-act="hall:${S.hall}">back to ${esc(hl.name)}</button> · <button class="link" data-act="map">map</button></p><div class="dots" aria-hidden="true">${hl.ids.map((x) => `<i class="${x === id ? 'on' : S.done[x] ? 'done' : ''}"></i>`).join('')}</div></div>
-  <section class="panel">${canSpeak ? `<div class="listen noprint"><button class="btn ghost" data-act="speak">Read this lesson aloud</button><button class="btn ghost" data-act="hush">Stop</button><span class="muted" style="font-size:14px">Uses your device's own voice.</span></div>` : ''}<div class="prose" id="prose">${bodyHtml(L.body)}</div></section>
+  ${L.key ? `<section class="keycard" style="--hc:${HX[S.hall].c}"><span class="lbl">The key idea</span><p>${esc(L.key)}</p></section>` : ''}
+  <section class="panel">${canSpeak ? `<div class="listen noprint"><button class="btn ghost" data-act="speak">Read this lesson aloud</button><button class="btn ghost" data-act="hush">Stop</button><span class="muted" style="font-size:14px">Uses your device's own voice.</span></div>` : ''}<div class="prose" id="prose">${bodyHtml(L.body)}${L.more ? `<h3 class="deeper">Going a little deeper</h3>${L.more.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}</div></section>
+  ${L.flip ? `<section class="panel flipwrap noprint"><span class="lbl">Old story, kinder truth · tap the card</span><button class="flip" data-act="flip" aria-pressed="false"><span class="face front"><small>The old story</small><b class="serif">"${esc(L.flip.old)}"</b><em>Tap to turn it over</em></span><span class="face back"><small>A kinder truth</small><b class="serif">${esc(L.flip.kind)}</b></span></button></section>` : ''}
+  ${L.research ? `<section class="panel research"><span class="lbl">What the research says</span><p>${esc(L.research.f)}</p><p class="cite">${esc(L.research.c)} · <a href="https://doi.org/${esc(L.research.doi)}" target="_blank" rel="noopener">read the study</a></p></section>` : ''}
+  ${L.practice ? `<section class="panel practice noprint"><span class="lbl">A ${L.practice.mins}-minute practice</span><h2>${esc(L.practice.h)}</h2><ol>${L.practice.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><div class="row"><button class="btn ghost" data-act="ptimer:${L.practice.mins}">Start a ${L.practice.mins}-minute timer</button><span id="ptime" class="serif" style="font-size:24px" aria-live="polite"></span></div></section>` : ''}
   ${activity(id)}
   <section class="panel exhibit" aria-labelledby="exh"><span class="lbl">Your exhibit · about 10 minutes</span><h2 id="exh">${esc(L.exhibit.name)}</h2>
   ${L.note ? `<p class="note">${esc(L.note)}</p>` : ''}<p>${esc(L.exhibit.task)}</p>
@@ -219,6 +224,7 @@ function viewLesson() {
   </section>
   <section class="panel noprint"><span class="lbl">Keep reflecting · goes to your Study</span><p>${esc(D.P[S.hall][S.pi % D.P[S.hall].length])}</p><label class="lbl" for="tStudy">Your entry</label><textarea id="tStudy" placeholder="A sentence is enough."></textarea><div class="row"><button class="btn ghost" data-act="studysave">Save to my Study</button><button class="link" data-act="nextp">Another prompt</button><span id="flash" class="resting" aria-live="polite"></span></div></section>
   <section class="panel noprint"><label class="lbl" for="tTr">Did you discover something you love about yourself?</label><div class="row"><input type="text" id="tTr" placeholder="I love that I..." style="flex:1 1 220px"><button class="btn ghost" data-act="trsave">Add to my Treasury</button></div></section>
+  <section class="panel closing noprint"><span class="lbl">Before you go</span><p class="serif" style="font-size:22px">Close the door gently.</p><p>Take one slow breath. Notice your feet on the floor. Whatever came up in this room can stay here until you come back. ${S.done[id] ? 'Your exhibit is hung and your candle is lit.' : 'You can come back to the exhibit any time.'}</p><div class="row"><button class="btn ghost" data-act="map">Back to the map</button><button class="btn ghost" data-act="study">Write in my Study</button><button class="link" data-act="arrive">How am I doing?</button></div></section>
   <div class="pager">${prev ? `<button class="btn ghost" data-act="lesson:${prev}">Previous: ${esc(D.L[prev].title)}</button>` : '<span></span>'}${next ? `<button class="btn" data-act="lesson:${next}">Next: ${esc(D.L[next].title)}</button>` : '<button class="btn" data-act="opening">Go to Opening Night</button>'}</div>`;
 }
 function viewStudy() {
@@ -263,7 +269,7 @@ function viewSettings() {
 function render(focus) {
   document.documentElement.style.setProperty('--fs', S.fs);
   side();
-  ({ map: viewMap, welcome: viewWelcome, hall: viewHall, lesson: viewLesson, study: viewStudy, treasury: viewTreasury, opening: viewOpening, meet: viewMeet, settings: viewSettings })[S.view]();
+  ({ arrive: viewArrive, map: viewMap, welcome: viewWelcome, hall: viewHall, lesson: viewLesson, study: viewStudy, treasury: viewTreasury, opening: viewOpening, meet: viewMeet, settings: viewSettings })[S.view]();
   if (focus) { main.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) {} }
 }
 function change(focus) { render(focus); queueSave(); }
@@ -310,6 +316,11 @@ document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b || !S) return;
   const a = b.dataset.act;
   if (S.view === 'lesson' && ACT[S.lesson] && actClick(a)) return;
+  if (a.startsWith('mood:')) { S.mood = { date: new Date().toDateString(), v: a.slice(5) }; change(); return; }
+  if (a === 'arrive') { S.view = 'arrive'; change(true); return; }
+  if (a === 'helpme') { $('dlg').showModal(); return; }
+  if (a === 'flip') { const f = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', String(!f)); return; }
+  if (a.startsWith('ptimer:')) { let left = +a.slice(7) * 60; clearInterval(window.__pt); const tk = () => { const el = $('ptime'); if (!el) { clearInterval(window.__pt); return; } el.textContent = left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Done. Gently back.'; if (left-- <= 0) clearInterval(window.__pt); }; tk(); window.__pt = setInterval(tk, 1000); return; }
   if (a.startsWith('tour:')) { tour(+a.slice(5)); return; }
   if (a === 'welcomed') { S.welcomed = true; S.view = 'map'; change(true); if (!S.toured) setTimeout(() => tour(0), 500); return; }
   if (a.startsWith('hall:')) { S.view = 'hall'; S.hall = +a.slice(5); change(true); }
@@ -434,6 +445,18 @@ function viewMap() {
 }
 
 /* ---------- the welcome letter ---------- */
+const MOODS = {
+  steady: { e: '\u2600\uFE0F', h: 'Steady', r: 'Lovely. A good day to continue where you left off, or to try the next exhibit.' },
+  tender: { e: '\uD83C\uDF31', h: 'Tender', r: 'Go gently today. One lesson is plenty, and the Treasury is a soft place to land.' },
+  tired: { e: '\uD83C\uDF19', h: 'Tired', r: 'Rest counts. You could read without writing, or just add one line to your Study and close the door.' },
+  heavy: { e: '\uD83C\uDF27\uFE0F', h: 'Heavy', r: 'Thank you for telling the truth. Today might be a day for your Curator\u2019s Kit, not new halls. If you need someone now, support lines are one tap away.' }
+};
+function viewArrive() {
+  const m = S.mood && S.mood.date === new Date().toDateString() ? S.mood.v : null, M = m && MOODS[m], nx = nextLesson();
+  main.innerHTML = `<section class="arrive"><span class="kick">The lantern by the door</span><h1>How are you arriving today?</h1><p class="intro">There is no wrong answer. The archive will meet you where you are.</p>
+  <div class="moods">${Object.entries(MOODS).map(([k, v]) => `<button class="mood" aria-pressed="${m === k}" data-act="mood:${k}"><span aria-hidden="true">${v.e}</span><b>${v.h}</b></button>`).join('')}</div>
+  ${M ? `<div class="moodr"><p class="serif" style="font-size:22px">${esc(M.r)}</p><div class="row">${m === 'heavy' ? `<button class="btn" data-act="lesson:0.2">Open my Curator\u2019s Kit</button><button class="btn ghost" data-act="helpme">Need support now?</button>` : m === 'tired' ? `<button class="btn" data-act="study">A line in my Study</button><button class="btn ghost" data-act="treasury">Visit the Treasury</button>` : m === 'tender' ? `<button class="btn" data-act="treasury">Visit the Treasury</button>${nx ? `<button class="btn ghost" data-act="lesson:${nx}">One gentle lesson</button>` : ''}` : `${nx ? `<button class="btn" data-act="lesson:${nx}">${S.last ? 'Continue' : 'Begin'}: ${esc(D.L[nx].title)}</button>` : '<button class="btn" data-act="opening">Opening Night</button>'}`}<button class="btn ghost" data-act="map">Go to the map</button></div></div>` : `<button class="link" data-act="map">Skip for today</button>`}</section>`;
+}
 function viewWelcome() {
   const first = me && me.user_metadata && me.user_metadata.full_name ? me.user_metadata.full_name.split(' ')[0] : '';
   main.innerHTML = `<article class="letter">

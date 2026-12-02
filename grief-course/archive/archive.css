@@ -197,3 +197,24 @@ dialog::backdrop{background:rgba(30,22,18,.6)}
 @media (prefers-reduced-motion:reduce){.castle .halo,.letter,.sealed .wax{animation:none}}
 @media print{.letter .row,.activity{display:none!important}}
 @media(max-width:760px){#help{top:auto!important;bottom:12px!important;right:12px!important;transform:none!important}.shell{padding-bottom:90px}}
+/* ---------- version 3: held ---------- */
+.keycard{background:var(--parch);border-left:8px solid var(--hc);border-radius:14px;padding:16px 22px;box-shadow:0 8px 20px rgba(42,31,26,.12)}
+.keycard p{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,2.6vw,28px);font-weight:700;line-height:1.25;margin:4px 0 0}
+.prose .deeper{font-family:'Cormorant Garamond',serif;font-size:24px;margin:14px 0 0;border-top:1px solid var(--line);padding-top:14px}
+.flipwrap{align-items:flex-start}
+.flip{position:relative;width:min(520px,100%);min-height:170px;border:0;background:none;padding:0;perspective:1000px;cursor:pointer;color:inherit;text-align:left}
+.flip .face{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;justify-content:center;padding:20px 24px;border-radius:16px;backface-visibility:hidden;transition:transform .6s ease;box-shadow:0 10px 24px rgba(42,31,26,.2)}
+.flip .front{background:#EDE6D8;color:#4A3830;border:2px dashed #C07A8A}
+.flip .back{background:#6B4570;color:#F6F1E9;transform:rotateY(180deg)}
+.flip[aria-pressed=true] .front{transform:rotateY(180deg)}.flip[aria-pressed=true] .back{transform:rotateY(360deg)}
+.flip b{font-size:24px;line-height:1.25}.flip small{font-weight:700;font-size:13px;opacity:.85}.flip em{font-style:normal;font-size:14px;opacity:.75}
+.research{border-left:6px solid var(--sage)}.research .cite{font-size:14px;color:var(--mid);margin:0}
+.practice ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.closing{background:color-mix(in srgb,var(--pur) 10%,var(--parch))}
+.arrive{background:var(--parch);border-radius:22px;padding:clamp(22px,4vw,44px);display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 34px rgba(42,31,26,.2);animation:unfold .8s ease both}
+.arrive h1{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4.6vw,48px);margin:0}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.mood{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px}
+.mood span{font-size:34px}.mood[aria-pressed=true]{border-color:var(--pur);background:color-mix(in srgb,var(--pur) 12%,var(--card))}
+.moodr{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+@media (prefers-reduced-motion:reduce){.flip .face{transition:none}.arrive{animation:none}}

@@ -2,7 +2,10 @@
 // Registration in Netlify Identity is invite-only, so every account is either a buyer
 // (created by the Stripe webhook) or someone Leah invited (testers, guests).
 import { getUser } from '@netlify/identity';
-import course from '../lib/course-data.mjs';
+import base from '../lib/course-data.mjs';
+import extra from '../lib/course-extra.mjs';
+
+const course = { ...base, lessons: Object.fromEntries(Object.entries(base.lessons).map(([id, l]) => [id, { ...l, ...(extra[id] || {}) }])) };
 import { json } from '../lib/http.mjs';
 
 export default async (req) => {
