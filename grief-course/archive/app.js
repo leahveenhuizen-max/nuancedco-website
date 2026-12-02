@@ -11,7 +11,7 @@ let me = null; // signed-in user
 let S = null; // archive state
 let pendingToken = null;
 let justHung = null;
-const fresh = () => ({ view: 'hall', hall: 0, lesson: null, last: null, done: {}, ex: {}, entries: [], treasures: [], statement: '', fs: 1, pi: 0 });
+const fresh = () => ({ view: 'welcome', act: {}, welcomed: false, toured: false, hall: 0, lesson: null, last: null, done: {}, ex: {}, entries: [], treasures: [], statement: '', fs: 1, pi: 0 });
 const localKey = () => 'archive-of-you:' + (me ? me.id : 'guest');
 
 /* ---------- the door ---------- */
@@ -106,6 +106,8 @@ async function enter() {
     let local = null; try { local = JSON.parse(localStorage.getItem(localKey()) || 'null'); } catch (e) {}
     const server = mine.state;
     S = Object.assign(fresh(), (local && server && (local.savedAt || '') > (server.savedAt || '')) ? local : (server || local || {}));
+    if (!S.act) S.act = {};
+    if (!S.welcomed) S.view = 'welcome';
     if (!server && local) queueSave();
     render(true);
   } catch (e) {
@@ -164,6 +166,7 @@ function side() {
   const item = (label, small, cur, act) => `<button class="nb" data-act="${act}" aria-current="${cur}"><span>${label}</span><small>${small}</small></button>`;
   let h = '';
   if (S.last && D.L[S.last]) h += `<button class="cont" data-act="lesson:${S.last}"><b>Continue where I left off</b><span>${esc(D.L[S.last].exhibit.name)} · Lesson ${S.last}</span></button>`;
+  h += item('The map', doneAll() + ' of ' + all().length + ' hung', S.view === 'map', 'map');
   h += '<div class="grp">My spaces</div>';
   h += item('The Study', S.entries.length + ' entries', S.view === 'study', 'study');
   h += item('The Treasury', S.treasures.length + ' treasures', S.view === 'treasury', 'treasury');
@@ -171,6 +174,7 @@ function side() {
   D.H.forEach((hl, i) => { h += item(`<span class="muted">${esc(hl.kicker)}</span> · <b>${esc(hl.name)}</b>`, hallDone(hl) + '/' + hl.ids.length, (S.view === 'hall' || S.view === 'lesson') && S.hall === i, 'hall:' + i); });
   h += item('<span class="muted">Finale</span> · <b>Opening Night</b>', '', S.view === 'opening', 'opening');
   h += '<div class="grp">About</div>';
+  h += item('Welcome letter', '', S.view === 'welcome', 'welcome');
   h += item('Meet Leah', '', S.view === 'meet', 'meet');
   h += `<div class="alcove">${cutting(64)}<div><b class="serif" style="font-size:20px">Your cutting</b><p class="muted" style="font-size:14px">${doneAll()} of ${all().length} exhibits hung. Roots growing.</p></div></div>`;
   h += `<button class="alcove" data-act="treasury" style="border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:12px 0 0;width:100%">${chest(64)}<div><b class="serif" style="font-size:20px">The Treasury</b><p class="muted" style="font-size:14px">Glowing with ${S.treasures.length} treasures</p></div></button>`;
@@ -193,6 +197,7 @@ const piece = (id, fresh) => {
 function viewHall() {
   const hl = D.H[S.hall];
   main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.module)}</span><h1>${esc(hl.name)}</h1><p class="intro">${esc(hl.intro)}</p></div>
+  ${roomCard(S.hall)}
   <div class="wall">${hl.ids.map((id) => piece(id, false)).join('')}</div>
   <p class="sample" style="background:color-mix(in srgb,var(--parch) 85%,transparent);border-radius:10px;padding:8px 12px;align-self:flex-start">Choose a frame to begin its lesson. A candle lights for each exhibit you hang.</p>`;
 }
@@ -201,8 +206,9 @@ function viewLesson() {
   const ids = all(), idx = ids.indexOf(id), prev = ids[idx - 1], next = ids[idx + 1];
   const hung = S.done[id] && e.now, fresh = justHung === id; justHung = null;
   const canSpeak = 'speechSynthesis' in window;
-  main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.name)} · Lesson ${id}</span><h1>${esc(L.title)}</h1></div>
+  main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.name)} · Lesson ${id}</span><h1>${esc(L.title)}</h1><p class="meta">Lesson ${idx + 1} of ${ids.length} · about 15 minutes · <button class="link" data-act="hall:${S.hall}">back to ${esc(hl.name)}</button> · <button class="link" data-act="map">map</button></p><div class="dots" aria-hidden="true">${hl.ids.map((x) => `<i class="${x === id ? 'on' : S.done[x] ? 'done' : ''}"></i>`).join('')}</div></div>
   <section class="panel">${canSpeak ? `<div class="listen noprint"><button class="btn ghost" data-act="speak">Read this lesson aloud</button><button class="btn ghost" data-act="hush">Stop</button><span class="muted" style="font-size:14px">Uses your device's own voice.</span></div>` : ''}<div class="prose" id="prose">${bodyHtml(L.body)}</div></section>
+  ${activity(id)}
   <section class="panel exhibit" aria-labelledby="exh"><span class="lbl">Your exhibit · about 10 minutes</span><h2 id="exh">${esc(L.exhibit.name)}</h2>
   ${L.note ? `<p class="note">${esc(L.note)}</p>` : ''}<p>${esc(L.exhibit.task)}</p>
   ${hung ? `<div class="both"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="gilt ${fresh ? 'hang' : ''}" style="max-width:240px"><span class="n" style="font-size:13px">Then: "${esc(e.then)}"</span><span class="cap">${esc(e.now)}</span></div>${candle(true, fresh)}</div><div style="display:flex;flex-direction:column;gap:10px"><p><b>Hung in ${esc(hl.name)}.</b> Both lines stay: what was said then, and what you know now.</p><div class="row"><button class="btn ghost" data-act="unhang">Take it down to edit</button><button class="btn ghost" data-act="hall:${S.hall}">See it on the wall</button></div></div></div>`
@@ -257,13 +263,13 @@ function viewSettings() {
 function render(focus) {
   document.documentElement.style.setProperty('--fs', S.fs);
   side();
-  ({ hall: viewHall, lesson: viewLesson, study: viewStudy, treasury: viewTreasury, opening: viewOpening, meet: viewMeet, settings: viewSettings })[S.view]();
+  ({ map: viewMap, welcome: viewWelcome, hall: viewHall, lesson: viewLesson, study: viewStudy, treasury: viewTreasury, opening: viewOpening, meet: viewMeet, settings: viewSettings })[S.view]();
   if (focus) { main.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) {} }
 }
 function change(focus) { render(focus); queueSave(); }
 const flash = (m) => { const s = $('flash'); if (s) s.textContent = m; };
 const where = () => S.view === 'lesson' ? D.H[S.hall].name : ({ study: 'The Study', treasury: 'The Treasury', opening: 'Opening Night' }[S.view] || 'The archive');
-const archiveText = () => ['The Archive of You', '', S.statement, '', 'THE TREASURY', ...S.treasures.map((t) => '- ' + t.text), '', 'THE EXHIBITS', ...all().filter((id) => S.done[id] && S.ex[id]).map((id) => `${D.L[id].exhibit.name}\nThen: ${S.ex[id].then}\nNow: ${S.ex[id].now}\n`), '', 'THE STUDY', ...S.entries.map((e) => `${e.when} (${e.where})\n${e.text}\n`)].join('\n');
+const archiveText = () => ['The Archive of You', '', S.statement, '', 'THE TREASURY', ...S.treasures.map((t) => '- ' + t.text), '', 'THE EXHIBITS', ...all().filter((id) => S.done[id] && S.ex[id]).map((id) => `${D.L[id].exhibit.name}\nThen: ${S.ex[id].then}\nNow: ${S.ex[id].now}\n`), '', 'MY TOOLS AND MAPS', actText(), '', 'THE STUDY', ...S.entries.map((e) => `${e.when} (${e.where})\n${e.text}\n`)].join('\n');
 
 /* ---------- sound: synthesised, off by default ---------- */
 let ac = null, timer = null, mode = 0;
@@ -303,9 +309,12 @@ document.addEventListener('click', async (ev) => {
   const nud = ev.target.closest('[data-nudge]'); if (nud) { $('tTr').value = nud.dataset.nudge + ': '; $('tTr').focus(); return; }
   const b = ev.target.closest('[data-act]'); if (!b || !S) return;
   const a = b.dataset.act;
+  if (S.view === 'lesson' && ACT[S.lesson] && actClick(a)) return;
+  if (a.startsWith('tour:')) { tour(+a.slice(5)); return; }
+  if (a === 'welcomed') { S.welcomed = true; S.view = 'map'; change(true); if (!S.toured) setTimeout(() => tour(0), 500); return; }
   if (a.startsWith('hall:')) { S.view = 'hall'; S.hall = +a.slice(5); change(true); }
-  else if (a.startsWith('lesson:')) { S.lesson = a.slice(7); S.hall = hallOf(S.lesson); S.view = 'lesson'; S.last = S.lesson; S.pi = 0; try { speechSynthesis.cancel(); } catch (e) {} change(true); }
-  else if (['study', 'treasury', 'opening', 'meet', 'settings'].includes(a)) { S.view = a; change(true); }
+  else if (a.startsWith('lesson:')) { S.welcomed = true; S.lesson = a.slice(7); S.hall = hallOf(S.lesson); S.view = 'lesson'; S.last = S.lesson; S.pi = 0; try { speechSynthesis.cancel(); } catch (e) {} change(true); }
+  else if (['map', 'welcome', 'study', 'treasury', 'opening', 'meet', 'settings'].includes(a)) { S.view = a; change(true); }
   else if (a === 'hang') { const L = D.L[S.lesson]; S.ex[S.lesson] = { then: $('tThen').value.trim() || L.exhibit.then, now: $('tNow').value.trim() || L.exhibit.now }; S.done[S.lesson] = true; justHung = S.lesson; change(); }
   else if (a === 'unhang') { S.done[S.lesson] = false; change(); }
   else if (a === 'rest') { S.ex[S.lesson] = Object.assign({}, S.ex[S.lesson], { rest: true, then: $('tThen').value, now: $('tNow').value }); change(); }
@@ -327,7 +336,7 @@ $('confirmNo').onclick = () => $('confirmDlg').close();
 $('confirmYes').onclick = async () => {
   $('confirmDlg').close();
   try { await api('/api/archive', { method: 'DELETE' }); } catch (e) {}
-  const keep = { fs: S.fs }; S = Object.assign(fresh(), keep);
+  const keep = { fs: S.fs, welcomed: true, toured: true }; S = Object.assign(fresh(), keep);
   try { localStorage.removeItem(localKey()); } catch (e) {}
   S.view = 'settings'; render(true); queueSave(); flash('Your archive has been cleared.');
 };
@@ -336,6 +345,233 @@ $('bigger').onclick = () => { if (!S) return; S.fs = Math.min(1.4, +(S.fs + 0.1)
 $('help').onclick = () => $('dlg').showModal();
 $('dlgClose').onclick = () => $('dlg').close();
 document.addEventListener('input', (ev) => { if (ev.target.id === 'tStmt' && S) { S.statement = ev.target.value; queueSave(); } });
+
+/* ================= Version 2: welcome, map, tour, rooms, activities ================= */
+const HX = [
+  { c: '#4A5440', time: 'About 30 minutes', feel: 'Practical and steadying. Nothing heavy yet.', care: 'Set up your kit before you go deeper. You will be glad of it later.' },
+  { c: '#6B4570', time: 'About 45 minutes', feel: 'Relief, doubt and tiredness, often all at once.', care: 'If the doubt gets loud, that is common. It does not mean your diagnosis is wrong.' },
+  { c: '#C07A8A', time: 'About 45 minutes', feel: 'Often the heaviest hall. Sadness is expected here.', care: 'Name one loss, not all of them. Take breaks and keep your Curator’s Kit close.' },
+  { c: '#9668A4', time: 'About 45 minutes', feel: 'Anger and frustration, and sometimes relief at finally being angry.', care: 'This hall is for reflection, not confrontation. Move your body when you finish.' },
+  { c: '#C4963E', time: 'About an hour, across four lessons', feel: 'Curious, tender and sometimes surprising. Often lighter than the halls before it.', care: 'Unmask slowly and somewhere safe. You choose what to keep.' },
+  { c: '#7A8C6E', time: 'About 45 minutes', feel: 'Hopeful, with waves of the old feelings. Both are normal.', care: 'Make your tide chart before you need it.' }
+];
+const ART = [
+  // Entrance: arched door with lanterns
+  (c) => `<path d="M240 150V70a60 60 0 0 1 120 0v80Z" fill="#2A1F1A"/><path d="M252 150V74a48 48 0 0 1 96 0v76Z" fill="#C4963E" opacity=".85"/><path d="M300 26v124" stroke="#2A1F1A" stroke-width="3"/><circle cx="292" cy="110" r="3" fill="#2A1F1A"/><circle cx="308" cy="110" r="3" fill="#2A1F1A"/><g fill="#C4963E"><rect x="196" y="72" width="16" height="24" rx="3"/><rect x="388" y="72" width="16" height="24" rx="3"/></g><g fill="#F6F1E9" opacity=".8"><ellipse cx="204" cy="84" rx="16" ry="16" opacity=".25"/><ellipse cx="396" cy="84" rx="16" ry="16" opacity=".25"/></g><path d="M150 150c20-40 40-60 70-70M450 150c-20-40-40-60-70-70" stroke="#4A5440" stroke-width="3" fill="none"/>`,
+  // Arrival: envelope with two tags
+  (c) => `<rect x="215" y="40" width="170" height="100" rx="6" fill="#F6F1E9" stroke="#4A3830" stroke-width="2"/><path d="M215 46l85 56 85-56" stroke="#4A3830" stroke-width="2" fill="none"/><circle cx="300" cy="100" r="13" fill="#6B4570"/><path d="M385 70c30 0 40 10 60 4M385 90c30 6 40 20 64 22" stroke="#4A3830" stroke-width="1.5" fill="none"/><g font-family="Atkinson Hyperlegible" font-size="13" font-weight="700"><rect x="440" y="58" width="70" height="28" rx="4" fill="#F6F1E9" stroke="#6B4570"/><text x="475" y="77" text-anchor="middle" fill="#6B4570">relief</text><rect x="446" y="100" width="70" height="28" rx="4" fill="#F6F1E9" stroke="#C07A8A"/><text x="481" y="119" text-anchor="middle" fill="#C07A8A">grief</text></g>`,
+  // Lost and Found: shelves with tagged boxes
+  (c) => `<g fill="#4A3830"><rect x="150" y="60" width="300" height="6"/><rect x="150" y="128" width="300" height="6"/></g>${[170, 230, 300, 370].map((x, i) => `<rect x="${x}" y="${30 + (i % 2) * 6}" width="${44 - (i % 2) * 8}" height="${30 - (i % 2) * 6}" fill="#EDE6D8" stroke="#4A3830" stroke-width="1.5"/><rect x="${x + 10}" y="${96 - (i % 2) * 8}" width="${50 - i * 4}" height="${32 + (i % 2) * 8}" fill="#F6F1E9" stroke="#4A3830" stroke-width="1.5"/>`).join('')}<g stroke="#C07A8A" stroke-width="1.5"><path d="M214 42l20 22M276 108l18 18"/></g><g fill="#C07A8A"><rect x="228" y="60" width="26" height="16" rx="3" transform="rotate(20 241 68)"/><rect x="288" y="122" width="26" height="16" rx="3" transform="rotate(14 301 130)"/></g>`,
+  // Things They Said: report card and scrolls
+  (c) => `<g transform="rotate(-6 260 80)"><rect x="200" y="28" width="120" height="110" fill="#F6F1E9" stroke="#4A3830" stroke-width="1.5"/><g stroke="#9668A4" stroke-width="2"><path d="M214 52h92M214 70h80M214 88h92M214 106h60"/></g><text x="214" y="46" font-family="Cormorant Garamond" font-size="14" font-weight="700" fill="#2A1F1A">REPORT</text></g><g transform="rotate(8 380 80)"><rect x="340" y="36" width="100" height="84" rx="8" fill="#EDE6D8" stroke="#4A3830" stroke-width="1.5"/><path d="M362 120l-10 18 24-18" fill="#EDE6D8" stroke="#4A3830" stroke-width="1.5"/><text x="390" y="84" text-anchor="middle" font-family="Cormorant Garamond" font-size="30" font-weight="700" fill="#9668A4">"..."</text></g>`,
+  // Portrait Gallery: three gilt frames
+  (c) => `${[[170, 34, 70, 90], [262, 20, 80, 110], [364, 40, 66, 80]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#F6F1E9" stroke="#C4963E" stroke-width="8"/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="none" stroke="#4A3830" stroke-width="1"/>`).join('')}<circle cx="302" cy="64" r="16" fill="#C07A8A" opacity=".55"/><path d="M276 118c6-24 46-24 52 0" fill="#6B4570" opacity=".55"/><path d="M188 104c10-20 30-30 36-10" stroke="#7A8C6E" stroke-width="3" fill="none"/>`,
+  // New Wing: glass windows, plants, sunrise
+  (c) => `<circle cx="300" cy="150" r="70" fill="#C4963E" opacity=".35"/>${[200, 270, 340].map((x) => `<path d="M${x} 150V60a30 30 0 0 1 60 0v90Z" fill="#F6F1E9" fill-opacity=".55" stroke="#4A3830" stroke-width="2"/><path d="M${x + 30} 32V150M${x} 96h60" stroke="#4A3830" stroke-width="1.5"/>`).join('')}<g fill="#7A8C6E"><path d="M170 150c-6-30 4-50 20-60-4 24-6 40-6 60Z"/><path d="M430 150c6-30-4-50-20-60 4 24 6 40 6 60Z"/><path d="M160 150c-20-20-24-34-20-48 12 12 20 28 24 48Z"/></g>`
+];
+const hallArt = (i, h = 120) => `<svg class="hallart" aria-hidden="true" viewBox="0 0 600 150" preserveAspectRatio="xMidYMid meet" style="height:${h}px;background:color-mix(in srgb,${HX[i].c} 16%,transparent)">${ART[i](HX[i].c)}</svg>`;
+
+const nextLesson = () => all().find((id) => !S.done[id]);
+
+/* ---------- the castle map ---------- */
+const ROOMS = [
+  { act: 'hall:0', x: 365, y: 520, w: 170, h: 78, hall: 0 },
+  { act: 'hall:1', x: 120, y: 430, w: 170, h: 78, hall: 1 },
+  { act: 'hall:2', x: 50, y: 255, w: 170, h: 78, hall: 2 },
+  { act: 'hall:3', x: 195, y: 95, w: 170, h: 78, hall: 3 },
+  { act: 'hall:4', x: 535, y: 95, w: 170, h: 78, hall: 4 },
+  { act: 'hall:5', x: 680, y: 255, w: 170, h: 78, hall: 5 },
+  { act: 'opening', x: 610, y: 430, w: 170, h: 78, name: 'Opening Night', kick: 'Finale', c: '#2A1F1A' }
+];
+function viewMap() {
+  const nx = nextLesson(), nh = nx ? hallOf(nx) : -1, here = S.last ? hallOf(S.last) : -1;
+  const centre = (r) => [r.x + r.w / 2, r.y + r.h / 2];
+  let path = '';
+  for (let i = 0; i < ROOMS.length - 1; i++) {
+    const [x1, y1] = centre(ROOMS[i]), [x2, y2] = centre(ROOMS[i + 1]);
+    const walked = ROOMS[i].hall !== undefined && hallDone(D.H[ROOMS[i].hall]) === D.H[ROOMS[i].hall].ids.length;
+    path += `<path d="M${x1} ${y1}Q450 330 ${x2} ${y2}" stroke="#C4963E" stroke-width="${walked ? 4 : 2.5}" stroke-dasharray="${walked ? '0' : '6 8'}" fill="none" opacity="${walked ? 0.9 : 0.6}"/>`;
+  }
+  const room = (r) => {
+    const hl = r.hall !== undefined ? D.H[r.hall] : null;
+    const name = hl ? hl.name : r.name, kick = hl ? hl.kicker : r.kick, c = hl ? HX[r.hall].c : r.c;
+    const n = hl ? hl.ids.length : 0, d = hl ? hallDone(hl) : 0;
+    const isNext = hl ? r.hall === nh : nh === -1;
+    const cand = hl ? hl.ids.map((id, k) => { const cx = r.x + r.w / 2 - (n - 1) * 9 + k * 18, cy = r.y + r.h - 16; return S.done[id] ? `<circle cx="${cx}" cy="${cy}" r="6" fill="#C4963E"/><circle cx="${cx}" cy="${cy}" r="10" fill="#C4963E" opacity=".25"/>` : `<circle cx="${cx}" cy="${cy}" r="5" fill="none" stroke="#4A3830" stroke-width="1.5"/>`; }).join('') : `<text x="${r.x + r.w / 2}" y="${r.y + r.h - 12}" text-anchor="middle" font-size="12" fill="#4A3830">${doneAll()} of ${all().length} exhibits</text>`;
+    const label = `${kick}: ${name}. ${hl ? `${d} of ${n} exhibits hung.` : ''}${isNext ? ' Suggested next.' : ''}${hl && r.hall === here ? ' You are here.' : ''}`;
+    return `<g class="room${isNext ? ' next' : ''}" role="button" tabindex="0" data-act="${r.act}" aria-label="${esc(label)}">
+      ${isNext ? `<rect class="halo" x="${r.x - 8}" y="${r.y - 8}" width="${r.w + 16}" height="${r.h + 16}" rx="22" fill="none" stroke="#C4963E" stroke-width="3"/>` : ''}
+      <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="16" fill="#F6F1E9" stroke="${c}" stroke-width="3"/>
+      <rect x="${r.x}" y="${r.y}" width="${r.w}" height="22" rx="16" fill="${c}"/><rect x="${r.x}" y="${r.y + 12}" width="${r.w}" height="10" fill="${c}"/>
+      <text x="${r.x + r.w / 2}" y="${r.y + 16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F6F1E9">${esc(kick.toUpperCase())}</text>
+      <text x="${r.x + r.w / 2}" y="${r.y + 43}" text-anchor="middle" font-family="Cormorant Garamond" font-size="${name.length > 20 ? 16.5 : 19}" font-weight="700" fill="#2A1F1A">${esc(name.replace(/^The /, ''))}</text>
+      ${cand}
+      ${hl && r.hall === here ? `<g transform="translate(${r.x + r.w - 6} ${r.y - 6})"><path d="M0 0c-10 0-16 8-16 16 0 12 16 26 16 26s16-14 16-26C16 8 10 0 0 0Z" fill="#C07A8A" stroke="#2A1F1A" stroke-width="1.5"/><circle cx="0" cy="15" r="5" fill="#F6F1E9"/></g>` : ''}
+    </g>`;
+  };
+  const leaf = 'M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z';
+  const leaves = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2, rr = 96 + (i % 3) * 14; return `<path d="${leaf}" fill="${i % 2 ? '#7A8C6E' : '#4A5440'}" transform="translate(${(450 + Math.cos(a) * rr * 1.5).toFixed(0)} ${(330 + Math.sin(a) * rr).toFixed(0)}) rotate(${(i * 53) % 360})"/>`; }).join('');
+  main.innerHTML = `<div class="title"><span class="kick">Your map</span><h1>The castle</h1><p class="intro">Walk the halls in order, around the courtyard. Each room shows a candle for every exhibit. ${nx ? `The glowing room is a good place to go next.` : 'Every exhibit is hung. Opening Night is ready for you.'}</p></div>
+  <section class="panel mapwrap" id="map">
+  <svg class="castle" viewBox="0 0 900 620" role="group" aria-label="Map of the castle. Choose a room to enter it.">
+    <defs><pattern id="flag" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#EDE6D8"/><path d="M0 0H40M0 20H40M20 0V20M0 20V40M40 20V40" stroke="#D9CFBF" stroke-width="1.5"/></pattern></defs>
+    <rect x="20" y="20" width="860" height="580" rx="28" fill="url(#flag)" stroke="#4A3830" stroke-width="3"/>
+    <ellipse cx="450" cy="330" rx="200" ry="120" fill="#7A8C6E" opacity=".28"/><ellipse cx="450" cy="330" rx="150" ry="84" fill="#7A8C6E" opacity=".25"/>
+    ${leaves}
+    <circle cx="450" cy="330" r="26" fill="#9DB0C2" stroke="#4A3830" stroke-width="2"/><circle cx="450" cy="330" r="10" fill="#F6F1E9" opacity=".7"/>
+    <text x="450" y="390" text-anchor="middle" font-family="Cormorant Garamond" font-size="17" font-style="normal" font-weight="600" fill="#2A1F1A">The courtyard garden</text>
+    ${path}
+    <g class="room" role="button" tabindex="0" data-act="study" aria-label="The Study: your private journal. ${S.entries.length} entries.">
+      <circle cx="80" cy="80" r="52" fill="#F6F1E9" stroke="#6B4570" stroke-width="3"/><path d="M48 70h64v26H48Z" fill="#6B4570" opacity=".15"/><text x="80" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#6B4570">TOWER</text><text x="80" y="96" text-anchor="middle" font-family="Cormorant Garamond" font-size="18" font-weight="700" fill="#2A1F1A">The Study</text><text x="80" y="114" text-anchor="middle" font-size="11.5" fill="#4A3830">${S.entries.length} entries</text></g>
+    <g class="room" role="button" tabindex="0" data-act="treasury" aria-label="The Treasury: things you are discovering that you love about yourself. ${S.treasures.length} treasures.">
+      <circle cx="820" cy="80" r="52" fill="#F6F1E9" stroke="#C4963E" stroke-width="3"/><circle cx="820" cy="80" r="${30 + Math.min(S.treasures.length, 10) * 2}" fill="#C4963E" opacity=".22"/><text x="820" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#8A6420">VAULT</text><text x="820" y="96" text-anchor="middle" font-family="Cormorant Garamond" font-size="18" font-weight="700" fill="#2A1F1A">Treasury</text><text x="820" y="114" text-anchor="middle" font-size="11.5" fill="#4A3830">${S.treasures.length} treasures</text></g>
+    ${ROOMS.map(room).join('')}
+    <g transform="translate(70 560)" font-size="12" fill="#4A3830"><circle cx="0" cy="0" r="6" fill="#C4963E"/><text x="12" y="4">exhibit hung</text><circle cx="110" cy="0" r="5" fill="none" stroke="#4A3830" stroke-width="1.5"/><text x="122" y="4">waiting</text></g>
+  </svg>
+  <div class="row">${nx ? `<button class="btn" data-act="lesson:${nx}">${S.last ? 'Continue' : 'Begin'}: ${esc(D.L[nx].title)}</button>` : '<button class="btn" data-act="opening">Go to Opening Night</button>'}<button class="btn ghost" data-act="welcome">Read the welcome letter</button><button class="btn ghost" data-act="tour:0">Show me around</button></div>
+  </section>
+  <div class="grid3">${D.H.map((hl, i) => `<button class="hallcard" data-act="hall:${i}" style="--hc:${HX[i].c}">${hallArt(i, 70)}<span class="kick">${esc(hl.kicker)}</span><b class="serif">${esc(hl.name)}</b><span class="muted">${esc(HX[i].time)} · ${hallDone(hl)} of ${hl.ids.length} hung</span></button>`).join('')}</div>`;
+}
+
+/* ---------- the welcome letter ---------- */
+function viewWelcome() {
+  const first = me && me.user_metadata && me.user_metadata.full_name ? me.user_metadata.full_name.split(' ')[0] : '';
+  main.innerHTML = `<article class="letter">
+  <div class="seal" aria-hidden="true"><svg viewBox="0 0 80 80" width="80" height="80"><path d="M40 4c8 6 14 2 20 8s2 12 8 20-2 14 4 20-6 10-8 18-12 4-20 8-14-2-20-8-14-4-18-12 4-12-2-20 2-14 8-20 14-2 20-8 4-14 8-6Z" fill="#6B4570"/><circle cx="40" cy="40" r="22" fill="none" stroke="#F6F1E9" stroke-width="2" opacity=".6"/><text x="40" y="47" text-anchor="middle" font-family="Cormorant Garamond" font-size="22" font-weight="700" fill="#F6F1E9">AY</text></svg></div>
+  <span class="kick">A letter waiting inside the door</span>
+  <h1>Welcome to your archive${first ? ', ' + esc(first) : ''}</h1>
+  <p class="big">This castle holds one story: yours.</p>
+  <p>Over six halls you will look at what a late diagnosis changed, name what was lost and what you kept, and re-caption the things that were said about you with what you know now. By the end, the walls hold an exhibition of your life, in your words.</p>
+  <h2>How the archive works</h2>
+  <div class="how">
+    <div><b>The halls</b><p>Six halls, walked in order around the courtyard. Each has three or four short lessons of about 15 minutes.</p></div>
+    <div><b>Exhibits</b><p>Every lesson ends with an exhibit: a few lines you write and hang on the wall. A candle lights for each one.</p></div>
+    <div><b>The Study</b><p>Your private journal, open any time, from any hall. A sentence is enough.</p></div>
+    <div><b>The Treasury</b><p>For the things you are discovering that you love about yourself. The chest glows brighter as it fills.</p></div>
+    <div><b>Opening Night</b><p>The finale. Everything you made, gathered into one exhibition with your own artist statement.</p></div>
+    <div><b>Your cutting</b><p>A cutting in a glass bottle grows roots as you go. Slow growth still counts.</p></div>
+  </div>
+  <h2>A few promises</h2>
+  <ul class="promises">
+    <li>There are no deadlines and no streaks. "Not ready yet" is always an option.</li>
+    <li>Your words are private and saved as you go. Nobody else reads them.</li>
+    <li>If it gets heavy, the <b>Need support now?</b> button is on every page.</li>
+  </ul>
+  <p class="big">Start in the Entrance Hall. It takes about half an hour and sets up everything else.</p>
+  <div class="row"><button class="btn" data-act="welcomed">Show me the map</button><button class="btn ghost" data-act="lesson:0.1">Go straight to the Entrance Hall</button></div>
+  <p class="sign">With you at every door,<br><span class="serif">Leah</span> · Nuanced Co.</p>
+  </article>`;
+}
+
+/* ---------- first-visit tour ---------- */
+const TOUR = [
+  { t: '#map', h: 'Your map', p: 'Every room is a hall. Candles light as you hang exhibits, and the glowing room is a good place to go next.' },
+  { t: '#side', h: 'Your menu', p: 'Every hall, your Study and your Treasury live here, along with "Continue where I left off". On a phone, swipe it sideways.' },
+  { t: '#help', h: 'Support, always', p: 'This button is on every page, with Australian crisis lines and a reminder that you can stop and come back.' },
+  { t: '.tools', h: 'Make it comfortable', p: 'Change the text size here. Sound is off unless you turn it on. Your words save automatically.' }
+];
+function tour(n) {
+  document.querySelectorAll('.tourhi').forEach((e) => e.classList.remove('tourhi'));
+  const old = $('tourcard'); if (old) old.remove();
+  if (n >= TOUR.length) { S.toured = true; queueSave(); return; }
+  const step = TOUR[n], el = document.querySelector(step.t);
+  if (el) { el.classList.add('tourhi'); try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+  const c = document.createElement('div'); c.id = 'tourcard'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-live', 'polite'); c.setAttribute('aria-label', 'Tour');
+  c.innerHTML = `<span class="lbl">Step ${n + 1} of ${TOUR.length}</span><b class="serif">${step.h}</b><p>${step.p}</p><div class="row"><button class="btn" data-act="tour:${n + 1}">${n + 1 < TOUR.length ? 'Next' : 'Finish the tour'}</button><button class="link" data-act="tour:99">Skip</button></div>`;
+  document.body.appendChild(c); c.querySelector('.btn').focus();
+}
+
+/* ---------- room entrances ---------- */
+function roomCard(i) {
+  const hl = D.H[i], nx = hl.ids.find((id) => !S.done[id]) || hl.ids[0];
+  return `<section class="panel roomcard" style="--hc:${HX[i].c}">${hallArt(i)}
+  <div class="roomgrid"><div><span class="lbl">In this room</span><p>${hl.ids.length} lessons · ${esc(HX[i].time)}</p></div><div><span class="lbl">How it might feel</span><p>${esc(HX[i].feel)}</p></div><div><span class="lbl">A care note</span><p>${esc(HX[i].care)}</p></div></div>
+  <div class="row"><button class="btn" data-act="lesson:${nx}">${hallDone(hl) ? 'Continue' : 'Begin'} with ${esc(D.L[nx].title)}</button><button class="btn ghost" data-act="map">Back to the map</button></div></section>`;
+}
+
+/* ---------- activities ---------- */
+const ACT = {
+  '0.2': { type: 'kit', h: 'Pack your Curator’s Kit', p: 'Choose what goes in your kit, and add your own. It will be here whenever a hall feels heavy.', opts: ['A slow breath, longer out than in', 'Feet flat, name five things I can see', 'A weighted blanket or heavy jumper', 'Headphones and one safe song', 'A warm drink', 'Stim freely', 'Step outside for fresh air', 'Text one person', 'Close the archive and come back tomorrow'] },
+  '0.3': { type: 'stars', h: 'Draw your constellation', p: 'Add the people, pets, places and services that walk with you. Each one becomes a star. One is enough to start.' },
+  '1.3': { type: 'weather', h: 'Your weather report', p: 'When grief first showed up, what was the weather in each part of you?', rows: ['Body', 'Energy', 'Mood'], opts: ['Clear', 'Cloudy', 'Foggy', 'Drizzle', 'Storm', 'Heatwave'] },
+  '2.1': { type: 'tags', h: 'The lost property office', p: 'Write each loss on a tag and hang it on the rail. One is enough. You can tag something you kept, too.' },
+  '3.3': { type: 'letter', h: 'The unsent letter', p: 'Write it all. Nobody will read it, not even the archive’s curator. When you are done, seal it, then move your body for five minutes.' },
+  '4.1': { type: 'sort', h: 'Brain, mask or shame?', p: 'Sort each old label. There are no right answers, and some belong in more than one place.', cards: ['I lose track of time', 'I rehearse conversations', 'I’m lazy', 'I go quiet in loud rooms', 'I copy how other people laugh', 'I’m too much', 'I forget appointments', 'I hide my stims', 'I’m difficult'] },
+  '5.1': { type: 'tide', h: 'Your tide chart', p: 'Fill it in now, while the water is calm, so it is ready when a wave comes.', cols: ['Signs a wave is coming', 'What helps', 'Who I can contact'] },
+  '5.2': { type: 'guest', h: 'The guest book', p: 'Who gets an invitation to your life now? Sign them in. Online friends, a dog and a librarian all count.' }
+};
+const A = (id) => (S.act[id] = S.act[id] || {});
+function activity(id) {
+  const a = ACT[id]; if (!a) return '';
+  const st = A(id);
+  let body = '';
+  if (a.type === 'kit') {
+    const picked = st.picked || [], own = st.own || [];
+    body = `<div class="chips">${a.opts.map((o, i) => `<button class="chip" aria-pressed="${picked.includes(i)}" data-act="kit:${i}">${esc(o)}</button>`).join('')}${own.map((o, i) => `<button class="chip" aria-pressed="true" data-act="kitdel:${i}" aria-label="Remove ${esc(o)}">${esc(o)} ×</button>`).join('')}</div>
+    <div class="row"><input type="text" id="aIn" placeholder="Something else that helps me" style="flex:1 1 220px"><button class="btn ghost" data-act="kitadd">Add to my kit</button></div>
+    <p class="kitbag"><b>In your kit:</b> ${[...picked.map((i) => a.opts[i]), ...own].map(esc).join(' · ') || 'nothing yet'}</p>`;
+  } else if (a.type === 'stars' || a.type === 'guest' || a.type === 'tags') {
+    const items = st.items || [];
+    const vis = a.type === 'stars'
+      ? `<svg class="sky2" viewBox="0 0 600 200" role="img" aria-label="Your constellation: ${items.map((x) => esc(x.t)).join(', ') || 'no stars yet'}"><rect width="600" height="200" rx="14" fill="#2A1F1A"/>${Array.from({length:40},(_,k)=>`<circle cx="${(k*97)%600}" cy="${(k*53)%200}" r="${k%3?0.8:1.4}" fill="#EDE6D8" opacity=".5"/>`).join("")}${items.map((x, i) => { const px = 60 + ((i * 137) % 480), py = 40 + ((i * 71) % 120); return `${i ? `<path d="M${60 + (((i - 1) * 137) % 480)} ${40 + (((i - 1) * 71) % 120)}L${px} ${py}" stroke="#C4963E" stroke-width="1" opacity=".5"/>` : ''}<circle cx="${px}" cy="${py}" r="9" fill="#C4963E" opacity=".3"/><circle cx="${px}" cy="${py}" r="4" fill="#F6F1E9"/><text x="${px}" y="${py + 22}" text-anchor="middle" font-size="13" fill="#EDE6D8">${esc(x.t)}</text>`; }).join('')}${items.length ? '' : '<text x="300" y="105" text-anchor="middle" font-size="15" fill="#EDE6D8">Your first star will appear here</text>'}</svg>`
+      : a.type === 'guest'
+        ? `<div class="guestbook">${items.map((x, i) => `<div class="gline"><span class="serif">${esc(x.t)}</span><button class="link" data-act="itemdel:${i}" aria-label="Remove ${esc(x.t)}">remove</button></div>`).join('') || '<p class="muted">The first page is blank and waiting.</p>'}</div>`
+        : `<div class="rail">${items.map((x, i) => `<div class="tag ${x.k === 'kept' ? 'kept' : ''}"><span class="lbl">${x.k === 'kept' ? 'Kept' : 'Lost'}</span><span>${esc(x.t)}</span><button class="link" data-act="itemdel:${i}" aria-label="Remove ${esc(x.t)}">remove</button></div>`).join('') || '<p class="muted">The rail is empty for now.</p>'}</div>`;
+    body = `${vis}<div class="row"><input type="text" id="aIn" placeholder="${a.type === 'stars' ? 'A name, a pet, a place, a service' : a.type === 'guest' ? 'Who is invited?' : 'What was lost?'}" style="flex:1 1 220px"><button class="btn ghost" data-act="itemadd:lost">${a.type === 'tags' ? 'Hang a lost tag' : a.type === 'stars' ? 'Add a star' : 'Sign them in'}</button>${a.type === 'tags' ? '<button class="btn ghost" data-act="itemadd:kept">Tag something I kept</button>' : ''}</div>
+    ${a.type === 'stars' && items.length ? '<div class="row">' + items.map((x, i) => `<button class="link" data-act="itemdel:${i}">Remove ${esc(x.t)}</button>`).join('') + '</div>' : ''}`;
+  } else if (a.type === 'weather') {
+    const w = st.w || {};
+    const icon = { Clear: '☀️', Cloudy: '☁️', Foggy: '🌫️', Drizzle: '🌦️', Storm: '⛈️', Heatwave: '🔥' };
+    body = a.rows.map((r) => `<div class="wrow"><b>${r}</b><div class="chips">${a.opts.map((o) => `<button class="chip" aria-pressed="${w[r] === o}" data-act="wx:${r}:${o}"><span aria-hidden="true">${icon[o]}</span> ${o}</button>`).join('')}</div></div>`).join('') + (Object.keys(w).length ? `<p class="kitbag"><b>Your report:</b> ${a.rows.filter((r) => w[r]).map((r) => `${r.toLowerCase()} ${w[r].toLowerCase()}`).join(', ')}. Weather passes. It is not a forecast for the rest of your life.</p>` : '');
+  } else if (a.type === 'letter') {
+    body = st.sealed
+      ? `<div class="sealed"><svg viewBox="0 0 220 140" width="220" height="140" aria-hidden="true"><rect x="10" y="20" width="200" height="110" rx="6" fill="#F6F1E9" stroke="#4A3830" stroke-width="2"/><path d="M10 26l100 64 100-64" stroke="#4A3830" stroke-width="2" fill="none"/><circle class="wax" cx="110" cy="90" r="20" fill="#C07A8A"/><text x="110" y="97" text-anchor="middle" font-family="Cormorant Garamond" font-size="18" font-weight="700" fill="#F6F1E9">AY</text></svg><p><b>Sealed.</b> It said what it needed to. Now move for five minutes: a fast walk, shaking out your arms, dancing in the kitchen.</p><div class="row"><button class="btn" data-act="move">${st.moving ? 'Moving...' : 'Start a 5 minute timer'}</button><span id="mtime" class="serif" style="font-size:26px"></span><button class="link" data-act="unseal">Open the letter again</button></div></div>`
+      : `<textarea id="aLetter" class="paper" placeholder="Dear...">${esc(st.text || '')}</textarea><div class="row"><button class="btn ghost" data-act="seal">Seal the letter</button><span class="muted" style="font-size:14px">Saved privately as you type.</span></div>`;
+  } else if (a.type === 'sort') {
+    const s = st.s || {};
+    const bins = ['Brain', 'Mask', 'Shame'];
+    body = `<div class="bins">${bins.map((b) => `<div class="bin"><b class="serif">${b}</b><span class="muted" style="font-size:13px">${{ Brain: 'how I am wired', Mask: 'what I learned to perform', Shame: 'what I was told I am' }[b]}</span>${a.cards.map((c, i) => s[i] === b ? `<span class="card in">${esc(c)}</span>` : '').join('')}</div>`).join('')}</div>
+    <div class="cards">${a.cards.map((c, i) => `<div class="card"><span>${esc(c)}</span><div class="cbtn">${bins.map((b) => `<button class="chip" aria-pressed="${s[i] === b}" data-act="sort:${i}:${b}">${b}</button>`).join('')}</div></div>`).join('')}</div>
+    ${Object.values(s).filter((v) => v === 'Shame').length ? '<p class="kitbag">Notice what landed in Shame. Those are usually things that were said to you, not things that are true about you. The Portrait Gallery is where you repaint them.</p>' : ''}`;
+  } else if (a.type === 'tide') {
+    const t = st.t || {};
+    body = `<svg class="waves" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C60 10 100 10 150 36S240 60 300 30 400 0 450 30 540 56 600 26V60H0Z" fill="#7A8C6E" opacity=".35"/><path d="M0 48C70 26 120 26 170 46S260 60 320 40 420 20 470 40 550 56 600 40V60H0Z" fill="#6B4570" opacity=".25"/></svg>
+    <div class="tide">${a.cols.map((c, k) => `<div><label class="lbl" for="tide${k}">${c}</label><textarea id="tide${k}" data-tide="${k}" placeholder="${['I stop replying to messages', 'A walk, an early night', 'My sister, Lifeline 13 11 14'][k]}">${esc(t[k] || '')}</textarea></div>`).join('')}</div><p class="muted" style="font-size:14px">Saved privately as you type. It goes into your Opening Night download.</p>`;
+  }
+  return `<section class="panel activity noprint" aria-labelledby="actH"><span class="lbl">Try it · interactive</span><h2 id="actH">${a.h}</h2><p>${a.p}</p>${body}<span id="aflash" class="resting" aria-live="polite"></span></section>`;
+}
+let moveTimer = null;
+function actClick(a) {
+  const id = S.lesson, st = A(id), def = ACT[id];
+  if (a.startsWith('kit:')) { const i = +a.slice(4); st.picked = st.picked || []; st.picked = st.picked.includes(i) ? st.picked.filter((x) => x !== i) : [...st.picked, i]; }
+  else if (a === 'kitadd') { const v = $('aIn').value.trim(); if (!v) return true; (st.own = st.own || []).push(v); }
+  else if (a.startsWith('kitdel:')) st.own.splice(+a.slice(7), 1);
+  else if (a.startsWith('itemadd:')) { const v = $('aIn').value.trim(); if (!v) return true; (st.items = st.items || []).push({ t: v, k: a.slice(8) }); }
+  else if (a.startsWith('itemdel:')) st.items.splice(+a.slice(8), 1);
+  else if (a.startsWith('wx:')) { const [, r, o] = a.split(':'); st.w = st.w || {}; st.w[r] = st.w[r] === o ? undefined : o; }
+  else if (a.startsWith('sort:')) { const [, i, b] = a.split(':'); st.s = st.s || {}; st.s[i] = st.s[i] === b ? undefined : b; }
+  else if (a === 'seal') { st.text = $('aLetter').value; st.sealed = true; }
+  else if (a === 'unseal') { st.sealed = false; }
+  else if (a === 'move') { if (moveTimer) return true; let left = 300; st.moving = true; const tick = () => { const m = $('mtime'); if (m) m.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; if (left-- <= 0) { clearInterval(moveTimer); moveTimer = null; st.moving = false; if (m) m.textContent = 'Done. Well moved.'; } }; tick(); moveTimer = setInterval(tick, 1000); return true; }
+  else return false;
+  change(); return true;
+}
+function actText() {
+  const out = [];
+  Object.entries(S.act || {}).forEach(([id, st]) => {
+    const a = ACT[id]; if (!a || !st) return;
+    if (a.type === 'kit') out.push(`${a.h}: ${[...(st.picked || []).map((i) => a.opts[i]), ...(st.own || [])].join('; ')}`);
+    if (['stars', 'guest', 'tags'].includes(a.type) && st.items && st.items.length) out.push(`${a.h}: ${st.items.map((x) => (a.type === 'tags' ? x.k + ': ' : '') + x.t).join('; ')}`);
+    if (a.type === 'tide' && st.t) out.push(`${a.h}\n${a.cols.map((c, k) => `${c}: ${st.t[k] || ''}`).join('\n')}`);
+  });
+  return out.join('\n\n');
+}
+document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('g[role=button]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+document.addEventListener('input', (ev) => {
+  if (!S || S.view !== 'lesson') return;
+  if (ev.target.id === 'aLetter') { A(S.lesson).text = ev.target.value; queueSave(); }
+  if (ev.target.dataset && ev.target.dataset.tide !== undefined) { const st = A(S.lesson); st.t = st.t || {}; st.t[ev.target.dataset.tide] = ev.target.value; queueSave(); }
+});
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/grief-course/archive/sw.js', { scope: '/grief-course/archive/' }).catch(() => {});
 boot();
