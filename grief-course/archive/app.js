@@ -99,7 +99,7 @@ async function api(path, opts = {}) {
 }
 async function enter() {
   $('gate').style.display = 'none'; $('app').style.display = 'block';
-  ivy(); atmosInit();
+  ivy(); atmosInit(); keeperInit();
   try {
     const [course, mine] = await Promise.all([api('/api/course'), api('/api/archive')]);
     D = { L: Object.fromEntries(Object.entries(course.lessons).map(([k, v]) => [k, v])), H: course.halls, P: course.prompts };
@@ -177,6 +177,7 @@ function side() {
   h += item('How am I arriving?', S.mood && S.mood.date === new Date().toDateString() ? MOODS[S.mood.v].h : '', S.view === 'arrive', 'arrive');
   h += item('Welcome letter', '', S.view === 'welcome', 'welcome');
   h += item('Meet Leah', '', S.view === 'meet', 'meet');
+  if (isAdmin) h += item('Notes for the gathering', '', S.view === 'gathering', 'gathering');
   h += `<div class="alcove">${cutting(64)}<div><b class="serif" style="font-size:20px">Your cutting</b><p class="muted" style="font-size:14px">${doneAll()} of ${all().length} exhibits hung. Roots growing.</p></div></div>`;
   h += `<button class="alcove" data-act="treasury" style="border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:12px 0 0;width:100%">${chest(64)}<div><b class="serif" style="font-size:20px">The Treasury</b><p class="muted" style="font-size:14px">Glowing with ${S.treasures.length} treasures</p></div></button>`;
   $('side').innerHTML = h;
@@ -270,7 +271,7 @@ function render(focus) {
   document.documentElement.style.setProperty('--fs', S.fs);
   setRoom();
   side();
-  ({ arrive: viewArrive, map: viewMap, welcome: viewWelcome, hall: viewHall, lesson: viewLesson, study: viewStudy, treasury: viewTreasury, opening: viewOpening, meet: viewMeet, settings: viewSettings })[S.view]();
+  ({ gathering: viewGathering, arrive: viewArrive, map: viewMap, welcome: viewWelcome, hall: viewHall, lesson: viewLesson, study: viewStudy, treasury: viewTreasury, opening: viewOpening, meet: viewMeet, settings: viewSettings })[S.view]();
   if (focus) { main.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) {} }
 }
 function change(focus) { render(focus); queueSave(); }
@@ -344,7 +345,7 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'speak') speak();
   else if (a === 'hush') { try { speechSynthesis.cancel(); } catch (e) {} }
   else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt = null; }
-  else if (a === 'signout') { await flush(); await logout().catch(() => {}); me = null; S = null; leave(); showForm('fLogin', 'Welcome back'); }
+  else if (a === 'signout') { K = []; const kp = $('keeper'); if (kp) kp.hidden = true; await flush(); await logout().catch(() => {}); me = null; S = null; leave(); showForm('fLogin', 'Welcome back'); }
   else if (a === 'wipe') { $('confirmDlg').showModal(); }
 });
 $('confirmNo').onclick = () => $('confirmDlg').close();
@@ -458,7 +459,7 @@ const MOODS = {
 };
 function viewArrive() {
   const m = S.mood && S.mood.date === new Date().toDateString() ? S.mood.v : null, M = m && MOODS[m], nx = nextLesson();
-  main.innerHTML = `<section class="arrive"><span class="kick">The lantern by the door</span><h1>How are you arriving today?</h1><p class="intro">There is no wrong answer. The archive will meet you where you are.</p>
+  main.innerHTML = `<section class="arrive"><span class="kick">The lantern by the door</span><h1>How are you arriving today?</h1><p class="intro">There is no wrong answer. The archive will meet you where you are. <button class="link" data-act="kopen">Or talk it through with the Keeper.</button></p>
   <div class="moods">${Object.entries(MOODS).map(([k, v]) => `<button class="mood" aria-pressed="${m === k}" data-act="mood:${k}"><span aria-hidden="true">${v.e}</span><b>${v.h}</b></button>`).join('')}</div>
   ${M ? `<div class="moodr"><p class="serif" style="font-size:22px">${esc(M.r)}</p><div class="row">${m === 'heavy' ? `<button class="btn" data-act="lesson:0.2">Open my Curator\u2019s Kit</button><button class="btn ghost" data-act="helpme">Need support now?</button>` : m === 'tired' ? `<button class="btn" data-act="study">A line in my Study</button><button class="btn ghost" data-act="treasury">Visit the Treasury</button>` : m === 'tender' ? `<button class="btn" data-act="treasury">Visit the Treasury</button>${nx ? `<button class="btn ghost" data-act="lesson:${nx}">One gentle lesson</button>` : ''}` : `${nx ? `<button class="btn" data-act="lesson:${nx}">${S.last ? 'Continue' : 'Begin'}: ${esc(D.L[nx].title)}</button>` : '<button class="btn" data-act="opening">Opening Night</button>'}`}<button class="btn ghost" data-act="map">Go to the map</button></div></div>` : `<button class="link" data-act="map">Skip for today</button>`}</section>`;
 }
@@ -668,6 +669,87 @@ function raiseLights() {
   setTimeout(() => o.querySelector('.btn').focus(), 1500);
 }
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ($('ceremony') || $('finale'))) closeCeremony(); });
+
+/* ================= Version 5: the Keeper ================= */
+let K = [], keeperBusy = false, isAdmin = false, gatherItems = [];
+const firstName = () => { const n = (me && ((me.user_metadata && me.user_metadata.full_name) || me.name)) || ''; return n.split(' ')[0]; };
+const whereNow = () => S.view === 'lesson' ? `${D.H[S.hall].name}, lesson "${D.L[S.lesson].title}"` : S.view === 'hall' ? D.H[S.hall].name : ({ map: 'the castle map', study: 'the Study', treasury: 'the Treasury', opening: 'Opening Night', arrive: 'the front door', welcome: 'the welcome letter' }[S.view] || 'the archive');
+const lantern = (s = 28) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M16 2v4M11 6h10l2 4H9z" stroke="#2A1F1A" stroke-width="1.6" fill="#C4963E"/><rect x="9" y="10" width="14" height="16" rx="3" fill="#FFF3D6" stroke="#2A1F1A" stroke-width="1.6"/><path d="M16 14c3 3 3 6 0 9-3-3-3-6 0-9Z" fill="#E8A43E"/><path d="M8 26h16v3H8z" fill="#2A1F1A"/></svg>`;
+function keeperInit() {
+  if ($('keeperBtn')) return;
+  const b = document.createElement('button'); b.id = 'keeperBtn'; b.className = 'btn'; b.innerHTML = `${lantern(22)}<span>The Keeper</span>`; b.setAttribute('aria-haspopup', 'dialog'); b.onclick = () => keeperOpen();
+  document.body.appendChild(b);
+  const p = document.createElement('aside'); p.id = 'keeper'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'kH'); p.hidden = true;
+  document.body.appendChild(p);
+  api('/api/gathering').then((r) => { isAdmin = !!r.admin; gatherItems = r.items || []; if (isAdmin && S) side(); }).catch(() => {});
+}
+function keeperOpen(prefill) {
+  const p = $('keeper'); p.hidden = false; document.body.classList.add('keeper-open');
+  if (!S.keeperOk) { keeperConsent(); return; }
+  if (!K.length) { const n = firstName(); K.push({ role: 'assistant', content: `${n ? `Hello, ${n}.` : 'Hello.'} I'm the Keeper. I look after the archive and anyone walking through it. I see you're in ${whereNow()}.\n\nWould you like to (a) tell me what's on your mind, (b) have me just listen, or (c) get help choosing where to go next?` }); }
+  keeperDraw(); if (prefill) { $('kIn').value = prefill; }
+  setTimeout(() => $('kIn') && $('kIn').focus(), 60);
+}
+function keeperClose() { $('keeper').hidden = true; document.body.classList.remove('keeper-open'); $('keeperBtn').focus(); }
+function keeperConsent() {
+  $('keeper').innerHTML = `<div class="khead">${lantern(34)}<div><b class="serif" id="kH">The Keeper</b><span>your guide in the archive</span></div><button class="kx" data-act="kclose" aria-label="Close the Keeper">×</button></div>
+  <div class="kbody consent"><p class="serif" style="font-size:22px;margin:0">Before we talk</p>
+  <ul><li>The Keeper is an <b>AI guide</b>, not a person. It isn't Leah, and it isn't a therapist, counsellor or crisis service.</li>
+  <li>It listens, reflects back, asks gentle questions one at a time, and can help you find your way around the archive.</li>
+  <li>Your messages are sent to an AI service (Anthropic) to write each reply. Nuanced Co. <b>does not save</b> your conversation. It disappears when you close the archive.</li>
+  <li>If you ask, the Keeper can carry a note to the weekly gathering. You choose whether it goes with your name, anonymously, or not at all.</li>
+  <li>If you are not safe, please call <b>000</b> or Lifeline on <b>13 11 14</b>.</li></ul>
+  <div class="row"><button class="btn" data-act="kok">I understand, let's talk</button><button class="btn ghost" data-act="kclose">Not now</button></div><p class="muted" style="font-size:13px;margin:0">More in the <a href="/privacy#archive">privacy policy</a>.</p></div>`;
+}
+function keeperDraw() {
+  const msgs = K.map((m, i) => {
+    if (m.role === 'user') return `<div class="km me"><p>${esc(m.content)}</p></div>`;
+    const carry = (m.content.match(/\[\[CARRY:\s*([\s\S]+?)\]\]/) || [])[1];
+    const text = m.content.replace(/\[\[CARRY:[\s\S]+?\]\]/g, '').trim();
+    return `<div class="km k">${text.split(/\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}${m.crisis ? '<button class="btn" data-act="helpme">Show support lines</button>' : ''}${carry ? (m.sent ? `<div class="carry sent"><b>Carried to the gathering${m.sent === 'anon' ? ' anonymously' : ''}.</b><p>${esc(carry)}</p></div>` : `<div class="carry"><span class="lbl">A note for the weekly gathering</span><p>${esc(carry)}</p><div class="row"><button class="btn" data-act="kcarry:${i}:name">Send with my name</button><button class="btn ghost" data-act="kcarry:${i}:anon">Send anonymously</button><button class="link" data-act="kcarry:${i}:no">Not now</button></div></div>`) : ''}</div>`;
+  }).join('');
+  $('keeper').innerHTML = `<div class="khead">${lantern(34)}<div><b class="serif" id="kH">The Keeper</b><span>an AI guide · not a person or therapist</span></div><button class="kx" data-act="kclose" aria-label="Close the Keeper">×</button></div>
+  <div class="kbody" id="kLog" aria-live="polite">${msgs}${keeperBusy ? '<div class="km k typing"><p><i></i><i></i><i></i> <span class="sr">The Keeper is thinking</span></p></div>' : ''}</div>
+  <div class="kchips">${['Just listen', 'Ask me a question', 'Where should I go?', 'Something for the circle'].map((c) => `<button class="chip" data-act="kchip:${c}">${c}</button>`).join('')}</div>
+  <form class="kform" id="kForm"><label class="sr" for="kIn">Message the Keeper</label><textarea id="kIn" rows="2" placeholder="Type here. Enter to send, Shift+Enter for a new line."></textarea><button class="btn" type="submit" ${keeperBusy ? 'disabled' : ''}>Send</button></form>
+  <div class="kfoot">Need a person now? <button class="link" data-act="helpme">Support lines</button> · <button class="link" data-act="kclear">Clear this chat</button></div>`;
+  const log = $('kLog'); log.scrollTop = log.scrollHeight;
+  $('kForm').onsubmit = (e) => { e.preventDefault(); keeperSend($('kIn').value); };
+  $('kIn').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keeperSend($('kIn').value); } if (e.key === 'Escape') keeperClose(); };
+}
+async function keeperSend(text) {
+  text = String(text || '').trim(); if (!text || keeperBusy) return;
+  K.push({ role: 'user', content: text }); keeperBusy = true; keeperDraw();
+  try {
+    const r = await api('/api/keeper', { method: 'POST', body: JSON.stringify({ messages: K.map(({ role, content }) => ({ role, content })), context: { name: firstName(), where: whereNow(), mood: S.mood && S.mood.date === new Date().toDateString() ? S.mood.v : '', done: doneAll() } }) });
+    K.push({ role: 'assistant', content: r.reply || 'I am here.', crisis: !!r.crisis });
+  } catch (e) {
+    K.push({ role: 'assistant', content: e.signin ? 'You have been signed out. Please sign in again to keep talking.' : 'I could not reach the archive just then. Please try again in a moment. If you need someone now, Lifeline is on 13 11 14.' });
+  } finally { keeperBusy = false; keeperDraw(); setTimeout(() => $('kIn') && $('kIn').focus(), 30); }
+}
+async function keeperCarry(i, how) {
+  const m = K[i]; const carry = (m.content.match(/\[\[CARRY:\s*([\s\S]+?)\]\]/) || [])[1]; if (!carry) return;
+  if (how === 'no') { m.content = m.content.replace(/\[\[CARRY:[\s\S]+?\]\]/g, ''); K.push({ role: 'assistant', content: 'That is completely fine. It stays between us, and it disappears when you close the archive.' }); keeperDraw(); return; }
+  try { await api('/api/gathering', { method: 'POST', body: JSON.stringify({ text: carry, anonymous: how === 'anon', name: firstName() }) }); m.sent = how; }
+  catch (e) { K.push({ role: 'assistant', content: 'I could not deliver that just now. Please try again in a moment.' }); }
+  keeperDraw();
+}
+function viewGathering() {
+  main.innerHTML = `<div class="title"><span class="kick">For Leah only</span><h1>Notes for the gathering</h1><p class="intro">Notes members chose to send to the weekly circle. Anonymous notes have no name or email attached.</p></div>
+  <div class="grid">${gatherItems.length ? gatherItems.map((g) => `<article class="treasure"><span class="lbl">${esc(new Date(g.at).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }))} · ${esc(g.from)}${g.email ? ' · ' + esc(g.email) : ''}</span><p>${esc(g.text)}</p><button class="link" data-act="gdel:${esc(g.key)}" style="align-self:flex-start">Remove</button></article>`).join('') : '<p class="panel muted">No notes yet.</p>'}</div>`;
+}
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-act]'); if (!b || !S) return;
+  const a = b.dataset.act;
+  if (a === 'kclose') keeperClose();
+  else if (a === 'kok') { S.keeperOk = true; queueSave(); keeperOpen(); }
+  else if (a === 'kopen') keeperOpen();
+  else if (a === 'kclear') { K = []; keeperOpen(); }
+  else if (a.startsWith('kchip:')) keeperSend(a.slice(6));
+  else if (a.startsWith('kcarry:')) { const [, i, how] = a.split(':'); keeperCarry(+i, how); }
+  else if (a.startsWith('gdel:')) { try { await api('/api/gathering?key=' + encodeURIComponent(a.slice(5)), { method: 'DELETE' }); gatherItems = gatherItems.filter((g) => g.key !== a.slice(5)); viewGathering(); } catch (e) {} }
+  else if (a === 'gathering') { try { const r = await api('/api/gathering'); gatherItems = r.items || []; } catch (e) {} S.view = 'gathering'; render(true); }
+});
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/grief-course/archive/sw.js', { scope: '/grief-course/archive/' }).catch(() => {});
 boot();
