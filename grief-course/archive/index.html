@@ -52,10 +52,11 @@
       <button class="glink" type="button" id="toLogin">Back to sign in</button>
     </form>
     <form class="gform" id="fSet" hidden novalidate>
-      <p class="gmsg">Choose a password for your archive. At least 8 characters.</p>
+      <p class="gmsg">Enter your email, then choose a password for your archive (at least 8 characters).</p>
+      <label class="lbl" for="ne" style="color:#4A3830">Email</label><input id="ne" type="email" autocomplete="email" required>
       <label class="lbl" for="np1" style="color:#4A3830">New password</label><input id="np1" type="password" autocomplete="new-password" minlength="8" required>
       <label class="lbl" for="np2" style="color:#4A3830">Type it again</label><input id="np2" type="password" autocomplete="new-password" minlength="8" required>
-      <button class="btn" type="submit" style="background:#6B4570;color:#F6F1E9;border-color:#6B4570">Save and open the door</button>
+      <button class="btn" type="submit" style="background:#6B4570;color:#F6F1E9;border-color:#6B4570">Enter the archive</button>
     </form>
     <div class="gform" id="fWelcome" hidden>
       <p class="gmsg" id="welcomeTxt">Your archive is just as you left it. Go at your own pace today.</p>
@@ -69,7 +70,7 @@
     <p class="gerr" id="gErr" role="alert" aria-live="assertive"></p>
     <p style="font-size:13px;color:#4A3830;margin:0">Not a member yet? <a href="/grief-course/" style="color:#6B4570">About the Archive</a></p>
   </div>
-  <div class="gsupport">Need support now? Lifeline 13 11 14 · Beyond Blue 1300 22 4636 · 000</div>
+  <div class="gsupport">Need support now? Lifeline 13 11 14 · Beyond Blue 1300 22 4636 · Emergency services 000</div>
 </div>
 
 

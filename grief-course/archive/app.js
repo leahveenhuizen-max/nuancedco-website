@@ -32,8 +32,10 @@ const friendly = (e) => {
   return 'Something went wrong. Please try again, or email hello@nuancedco.com.au.';
 };
 function openDoor() {
-  $('gate').classList.add('open');
-  showForm('fIn', 'The door is open');
+  $('gate').classList.add('open', 'entering');
+  forms.forEach((f) => { $(f).hidden = true; });
+  $('gateH').textContent = 'The door is opening...';
+  setTimeout(enter, 1900);
 }
 async function busy(btn, fn) {
   btn.disabled = true; const t = btn.textContent; btn.textContent = 'One moment...';
@@ -65,13 +67,14 @@ $('fForgot').addEventListener('submit', (ev) => {
 $('fSet').addEventListener('submit', (ev) => {
   ev.preventDefault();
   busy(ev.submitter, async () => {
-    const a = $('np1').value, b = $('np2').value;
+    const a = $('np1').value, b = $('np2').value, em = $('ne').value.trim();
+    if (!em) { err('Please enter your email.'); return; }
     if (a.length < 8) { err('Please use at least 8 characters.'); return; }
     if (a !== b) { err('Those two passwords don\u2019t match.'); return; }
     // An invite link has a token and no account yet; a recovery link has already signed the person in.
     me = pendingToken ? await acceptInvite(pendingToken.token, a) : await updateUser({ password: a });
     // Sign in properly so the members-only pages can see the session cookie.
-    if (me && me.email) { try { me = await login(me.email, a); } catch (e) {} }
+    try { me = await login((me && me.email) || em, a); } catch (e) { if (!me) throw e; }
     pendingToken = null;
     openDoor();
   });
@@ -85,11 +88,11 @@ async function boot() {
     const r = await handleAuthCallback();
     if (r && (r.type === 'invite' || r.type === 'recovery')) {
       if (r.type === 'invite' && r.token) { pendingToken = { type: 'invite', token: r.token }; showForm('fSet', 'Welcome to the Archive'); return; }
-      if (r.type === 'recovery') { me = r.user || (await getUser()); pendingToken = null; showForm('fSet', 'Choose your password'); return; }
+      if (r.type === 'recovery') { me = r.user || (await getUser()); pendingToken = null; showForm('fSet', 'Choose a new password'); if (me && me.email) $('ne').value = me.email; return; }
     }
   } catch (e) { showForm('fLogin', 'Welcome back'); err(friendly(e)); return; }
   me = await getUser().catch(() => null);
-  if (me) { $('welcomeTxt').textContent = 'Your archive is just as you left it. Go at your own pace today.'; showForm('fWelcome', 'Welcome back'); }
+  if (me) { showForm('fWelcome', 'Welcome back'); setTimeout(openDoor, 700); }
   else showForm('fLogin', 'Welcome back');
 }
 /* ---------- loading and saving ---------- */
@@ -109,7 +112,7 @@ async function enter() {
     const server = mine.state;
     S = Object.assign(fresh(), (local && server && (local.savedAt || '') > (server.savedAt || '')) ? local : (server || local || {}));
     if (!S.act) S.act = {};
-    if (!S.welcomed) S.view = 'welcome'; else if (!S.mood || S.mood.date !== new Date().toDateString()) S.view = 'arrive';
+    if (!S.welcomed) S.view = 'welcome'; else if (['arrive', 'welcome', 'gathering'].includes(S.view) || !S.view) S.view = 'map';
     if (!server && local) queueSave();
     render(true);
   } catch (e) {
@@ -168,6 +171,7 @@ function side() {
   const item = (label, small, cur, act) => `<button class="nb" data-act="${act}" aria-current="${cur}"><span>${label}</span><small>${small}</small></button>`;
   let h = '';
   if (S.last && D.L[S.last]) h += `<button class="cont" data-act="lesson:${S.last}"><b>Continue where I left off</b><span>${esc(D.L[S.last].exhibit.name)} · Lesson ${S.last}</span></button>`;
+  h = `<button class="nb supportnb" data-act="helpme"><span>Need support now?</span><small>crisis lines</small></button>` + h;
   h += item('The map', doneAll() + ' of ' + all().length + ' hung', S.view === 'map', 'map');
   h += '<div class="grp">My spaces</div>';
   h += item('Talk with the Keeper', 'your guide', false, 'kopen');
@@ -177,7 +181,7 @@ function side() {
   D.H.forEach((hl, i) => { h += item(`<span class="muted">${esc(hl.kicker)}</span> · <b>${esc(hl.name)}</b>`, hallDone(hl) + '/' + hl.ids.length, (S.view === 'hall' || S.view === 'lesson') && S.hall === i, 'hall:' + i); });
   h += item('<span class="muted">Finale</span> · <b>Opening Night</b>', '', S.view === 'opening', 'opening');
   h += '<div class="grp">About</div>';
-  h += item('How am I arriving?', S.mood && S.mood.date === new Date().toDateString() ? MOODS[S.mood.v].h : '', S.view === 'arrive', 'arrive');
+  h += item('How am I arriving?', S.mood && S.mood.date === new Date().toDateString() && MOODS[S.mood.v] ? MOODS[S.mood.v].h : '', S.view === 'arrive', 'arrive');
   h += item('Welcome letter', '', S.view === 'welcome', 'welcome');
   h += item('Meet Leah', '', S.view === 'meet', 'meet');
   if (isAdmin) h += item('Notes for the gathering', '', S.view === 'gathering', 'gathering');
@@ -265,6 +269,7 @@ function viewSettings() {
   main.innerHTML = `<div class="title"><span class="kick">Settings</span><h1>Your archive, your way</h1></div>
   <section class="panel"><h2>Signed in</h2><p>${esc(me && me.email)}</p><div class="row"><button class="btn ghost" data-act="signout">Sign out</button></div></section>
   <section class="panel"><h2>Keep the archive on your home screen</h2><p>On iPhone or iPad: open this page in Safari, tap the Share button, then choose <b>Add to Home Screen</b>. On Android or a computer: use your browser's <b>Install</b> or <b>Add to Home screen</b> option.</p><div class="row"><button class="btn ghost install" id="installBtn" data-act="install">Install the archive</button></div></section>
+  <section class="panel"><h2>Daily check-in</h2><p>The map can ask "How are you arriving today?" when you visit. It's always optional.</p><div class="row"><button class="btn ghost" data-act="nocheckin">${S.noCheckin ? 'Turn the check-in back on' : 'Stop asking me each visit'}</button></div></section>
   <section class="panel"><h2>Comfort</h2><p>Use the A- and A+ buttons at the top to change the text size. Sound is always off until you turn it on. If your device is set to reduce motion, the archive moves less.</p></section>
   <section class="panel"><h2>Your words are private</h2><p>Your exhibits, Study and Treasury are saved to your account, stored in Australia, and only you can see them. Nobody else at Nuanced Co. reads them. <a href="/privacy">Privacy policy</a></p><div class="row"><button class="btn ghost" data-act="download">Download a copy of everything</button><button class="btn danger" data-act="wipe">Clear my whole archive</button><span id="flash" class="resting" aria-live="polite"></span></div></section>`;
   if (installEvt) $('installBtn').style.display = 'inline-block';
@@ -324,7 +329,9 @@ document.addEventListener('click', async (ev) => {
   if (a === 'cclose') { closeCeremony(); return; }
   if (a === 'cmap') { closeCeremony('map'); return; }
   if (a === 'lights') { raiseLights(); return; }
-  if (a.startsWith('mood:')) { S.mood = { date: new Date().toDateString(), v: a.slice(5) }; change(); return; }
+  if (a.startsWith('mood:')) { S.mood = { date: new Date().toDateString(), v: a.slice(5) }; if (S.view !== 'arrive') S.view = 'arrive'; change(true); return; }
+  if (a === 'skipin') { S.mood = { date: new Date().toDateString(), v: 'skip' }; change(); return; }
+  if (a === 'nocheckin') { S.noCheckin = !S.noCheckin; change(); return; }
   if (a === 'arrive') { S.view = 'arrive'; change(true); return; }
   if (a === 'helpme') { $('dlg').showModal(); return; }
   if (a === 'flip') { const f = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', String(!f)); return; }
@@ -431,7 +438,8 @@ function viewMap() {
   };
   const leaf = 'M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z';
   const leaves = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2, rr = 96 + (i % 3) * 14; return `<path d="${leaf}" fill="${i % 2 ? '#7A8C6E' : '#4A5440'}" transform="translate(${(450 + Math.cos(a) * rr * 1.5).toFixed(0)} ${(330 + Math.sin(a) * rr).toFixed(0)}) rotate(${(i * 53) % 360})"/>`; }).join('');
-  main.innerHTML = `<div class="title"><span class="kick">Your map</span><h1>The castle</h1><p class="intro">Walk the halls in order, around the courtyard. Each room shows a candle for every exhibit. ${nx ? `The glowing room is a good place to go next.` : 'Every exhibit is hung. Opening Night is ready for you.'}</p></div>
+  const today = new Date().toDateString(), askIn = !S.noCheckin && !(S.mood && S.mood.date === today);
+  main.innerHTML = `${askIn ? `<section class="checkin" aria-label="Check in"><div><b class="serif">How are you arriving today?</b><span class="muted">Optional. It helps the archive meet you where you are.</span></div><div class="row">${Object.entries(MOODS).map(([k, v]) => `<button class="chip" data-act="mood:${k}"><span aria-hidden="true">${v.e}</span> ${v.h}</button>`).join('')}</div><button class="kx2" data-act="skipin" aria-label="Skip the check-in for today">×</button></section>` : ''}<div class="title"><span class="kick">Your map</span><h1>The castle</h1><p class="intro">Walk the halls in order, around the courtyard. Each room shows a candle for every exhibit. ${nx ? `The glowing room is a good place to go next.` : 'Every exhibit is hung. Opening Night is ready for you.'}</p></div>
   <section class="panel mapwrap" id="map">
   <svg class="castle" viewBox="0 0 900 620" role="group" aria-label="Map of the castle. Choose a room to enter it.">
     <defs><pattern id="flag" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#EDE6D8"/><path d="M0 0H40M0 20H40M20 0V20M0 20V40M40 20V40" stroke="#D9CFBF" stroke-width="1.5"/></pattern></defs>
@@ -461,7 +469,7 @@ const MOODS = {
   heavy: { e: '\uD83C\uDF27\uFE0F', h: 'Heavy', r: 'Thank you for telling the truth. Today might be a day for your Curator\u2019s Kit, not new halls. If you need someone now, support lines are one tap away.' }
 };
 function viewArrive() {
-  const m = S.mood && S.mood.date === new Date().toDateString() ? S.mood.v : null, M = m && MOODS[m], nx = nextLesson();
+  const m = S.mood && S.mood.date === new Date().toDateString() && MOODS[S.mood.v] ? S.mood.v : null, M = m && MOODS[m], nx = nextLesson();
   main.innerHTML = `<section class="arrive"><span class="kick">The lantern by the door</span><h1>How are you arriving today?</h1><p class="intro">There is no wrong answer. The archive will meet you where you are.</p>
   <div class="moods">${Object.entries(MOODS).map(([k, v]) => `<button class="mood" aria-pressed="${m === k}" data-act="mood:${k}"><span aria-hidden="true">${v.e}</span><b>${v.h}</b></button>`).join('')}</div>
   ${M ? `<div class="moodr"><p class="serif" style="font-size:22px">${esc(M.r)}</p><div class="row">${m === 'heavy' ? `<button class="btn" data-act="lesson:0.2">Open my Curator\u2019s Kit</button><button class="btn ghost" data-act="helpme">Need support now?</button>` : m === 'tired' ? `<button class="btn" data-act="study">A line in my Study</button><button class="btn ghost" data-act="treasury">Visit the Treasury</button>` : m === 'tender' ? `<button class="btn" data-act="treasury">Visit the Treasury</button>${nx ? `<button class="btn ghost" data-act="lesson:${nx}">One gentle lesson</button>` : ''}` : `${nx ? `<button class="btn" data-act="lesson:${nx}">${S.last ? 'Continue' : 'Begin'}: ${esc(D.L[nx].title)}</button>` : '<button class="btn" data-act="opening">Opening Night</button>'}`}<button class="btn ghost" data-act="map">Go to the map</button><button class="btn keeperbtn" data-act="kopen">Talk with the Keeper</button></div></div>` : `<div class="row"><button class="btn ghost" data-act="map">Skip for today</button><button class="btn keeperbtn" data-act="kopen">Talk with the Keeper</button></div>`}</section>`;
@@ -502,7 +510,7 @@ function viewWelcome() {
 const TOUR = [
   { t: '#map', h: 'Your map', p: 'Every room is a hall. Candles light as you hang exhibits, and the glowing room is a good place to go next.' },
   { t: '#side', h: 'Your menu', p: 'Every hall, your Study and your Treasury live here, along with "Continue where I left off". On a phone, swipe it sideways.' },
-  { t: '#help', h: 'Support, always', p: 'This button is on every page, with Australian crisis lines and a reminder that you can stop and come back.' },
+  { t: '.supportnb', h: 'Support, always', p: 'This button is always at the top of your menu, with Australian crisis lines and a reminder that you can stop and come back.' },
   { t: '.tools', h: 'Make it comfortable', p: 'Change the text size here. Sound is off unless you turn it on. Your words save automatically.' }
 ];
 function tour(n) {
@@ -716,7 +724,7 @@ function keeperDraw() {
   }).join('');
   $('keeper').innerHTML = `<div class="khead">${lantern(34)}<div><b class="serif" id="kH">The Keeper</b><span>an AI guide · not a person or therapist</span></div><button class="kx" data-act="kclose" aria-label="Close the Keeper">×</button></div>
   <div class="kbody" id="kLog" aria-live="polite">${msgs}${keeperBusy ? '<div class="km k typing"><p><i></i><i></i><i></i> <span class="sr">The Keeper is thinking</span></p></div>' : ''}</div>
-  <div class="kchips">${['Just listen', 'Ask me a question', 'Where should I go?', 'Something for the circle'].map((c) => `<button class="chip" data-act="kchip:${c}">${c}</button>`).join('')}</div>
+  <div class="kchips">${['Just listen', 'Ask me something', 'Where next?', 'For the circle'].map((c) => `<button class="chip" data-act="kchip:${c}">${c}</button>`).join('')}</div>
   <form class="kform" id="kForm"><label class="sr" for="kIn">Message the Keeper</label><textarea id="kIn" rows="2" placeholder="Type here. Enter to send, Shift+Enter for a new line."></textarea><button class="btn" type="submit" ${keeperBusy ? 'disabled' : ''}>Send</button></form>
   <div class="kfoot">Need a person now? <button class="link" data-act="helpme">Support lines</button> · <button class="link" data-act="kclear">Clear this chat</button></div>`;
   const log = $('kLog'); log.scrollTop = log.scrollHeight;

@@ -342,3 +342,16 @@ nav.side .nb[data-act=kopen]{background:#2A1F1A;color:#FFF3D6;border-radius:12px
 nav.side .nb[data-act=kopen] small{color:#E8C27A}
 .btn.keeperbtn{background:#2A1F1A;border-color:#C4963E;color:#FFF3D6}
 main:focus{outline:none}
+/* ---------- version 7 ---------- */
+#help{display:none!important}
+nav.side .nb.supportnb{background:#C07A8A;color:#fff;border-radius:12px;font-weight:700}
+nav.side .nb.supportnb small{color:#fff;opacity:.9}
+.kchips{flex-wrap:wrap;overflow:visible}
+.kchips .chip{white-space:normal;flex:1 1 auto;text-align:center}
+.checkin{position:relative;background:var(--parch);border-radius:18px;padding:16px 52px 16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 8px 20px rgba(42,31,26,.12);border-left:6px solid var(--pur)}
+.checkin b{font-size:22px;display:block}.checkin .muted{font-size:14px}
+.checkin .chip{min-height:40px}
+.kx2{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;font-size:26px;color:var(--mid);cursor:pointer}
+.kx2:hover{background:var(--stone)}
+#gate.entering .signin{opacity:0;transform:translateY(-50%) scale(.96);transition:opacity .6s,transform .6s;pointer-events:none}
+@media(max-width:760px){#gate.entering .signin{transform:none}}
