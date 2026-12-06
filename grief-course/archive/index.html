@@ -76,7 +76,7 @@
 
 <div id="app">
   <header class="top">
-    <div class="brand">The Archive of You</div>
+    <button class="menuBtn" id="menuBtn" aria-controls="side" aria-expanded="false"><span aria-hidden="true">&#9776;</span> Menu</button><div class="brand">The Archive of You</div>
     <div class="tools">
       <span class="saved" id="saved" aria-live="polite"></span>
       <div class="seg" role="group" aria-label="Text size"><button id="smaller" aria-label="Smaller text">A-</button><button id="bigger" aria-label="Larger text">A+</button></div>
@@ -86,7 +86,7 @@
   </header>
   <svg id="ivy" aria-hidden="true" preserveAspectRatio="none"></svg>
   <div class="shell">
-    <nav class="side" aria-label="Archive menu" id="side"></nav>
+    <nav class="side" aria-label="Archive menu" id="side"></nav><div class="scrim" id="scrim" hidden></div>
     <main id="main" tabindex="-1"><p class="loading">Lighting the candles...</p></main>
   </div>
   <button class="btn" id="help">Need support now?</button>

@@ -355,3 +355,18 @@ nav.side .nb.supportnb small{color:#fff;opacity:.9}
 .kx2:hover{background:var(--stone)}
 #gate.entering .signin{opacity:0;transform:translateY(-50%) scale(.96);transition:opacity .6s,transform .6s;pointer-events:none}
 @media(max-width:760px){#gate.entering .signin{transform:none}}
+/* ---------- phone menu ---------- */
+.menuBtn{display:none;min-height:44px;border-radius:99px;border:1px solid var(--pur);background:var(--parch);color:var(--pur);font-weight:700;font-size:15px;padding:8px 14px;margin-right:8px}
+.scrim{position:fixed;inset:0;background:rgba(30,21,18,.45);z-index:40}
+@media(max-width:860px){
+  .menuBtn{display:inline-flex;align-items:center;gap:6px}
+  header.top{justify-content:flex-start}.brand{font-size:22px;flex:1}
+  nav.side{position:fixed!important;top:0;left:0;bottom:0;z-index:50;width:min(320px,86vw);max-width:none;flex-direction:column!important;overflow-y:auto!important;border-radius:0 18px 18px 0;padding:16px;transform:translateX(-105%);transition:transform .3s ease;background:var(--parch)!important;box-shadow:0 0 40px rgba(0,0,0,.35)}
+  body.menu-open nav.side{transform:none}
+  nav.side .grp,nav.side .alcove{display:flex!important}
+  nav.side .grp{display:block!important}
+  nav.side .nb,nav.side .cont{white-space:normal!important;flex:none}
+  nav.side .nb small{display:inline!important}
+}
+@media (prefers-reduced-motion:reduce){nav.side{transition:none}}
+@media(max-width:860px){header.top .tools [data-act=settings]{display:none}header.top{gap:8px;padding:8px 12px}.tools .btn,.seg button{min-height:40px;padding:6px 12px;font-size:14px}.brand{font-size:20px}}

@@ -184,6 +184,7 @@ function side() {
   h += item('How am I arriving?', S.mood && S.mood.date === new Date().toDateString() && MOODS[S.mood.v] ? MOODS[S.mood.v].h : '', S.view === 'arrive', 'arrive');
   h += item('Welcome letter', '', S.view === 'welcome', 'welcome');
   h += item('Meet Leah', '', S.view === 'meet', 'meet');
+  h += item('Settings', '', S.view === 'settings', 'settings');
   if (isAdmin) h += item('Notes for the gathering', '', S.view === 'gathering', 'gathering');
   h += `<div class="alcove">${cutting(64)}<div><b class="serif" style="font-size:20px">Your cutting</b><p class="muted" style="font-size:14px">${doneAll()} of ${all().length} exhibits hung. ${doneAll() ? 'Roots growing.' : 'Waiting for its first root.'}</p><details class="why"><summary>What is my cutting?</summary><p>A cutting is a small piece of a plant that grows roots in a glass of water before it is planted. Yours grows a new root, and then new leaves, each time you hang an exhibit.</p><p>Most of its growth happens quietly, underneath, where you can't always see it. Healing is often like that too.</p></details></div></div>`;
   h += `<button class="alcove" data-act="treasury" style="border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:12px 0 0;width:100%">${chest(64)}<div><b class="serif" style="font-size:20px">The Treasury</b><p class="muted" style="font-size:14px">Glowing with ${S.treasures.length} treasures</p></div></button>`;
@@ -774,5 +775,11 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'gathering') { try { const r = await api('/api/gathering'); gatherItems = r.items || []; } catch (e) {} S.view = 'gathering'; render(true); }
 });
 
+/* ---------- phone menu ---------- */
+function menu(open) { document.body.classList.toggle('menu-open', open); $('menuBtn').setAttribute('aria-expanded', String(open)); $('scrim').hidden = !open; if (open) { const f = $('side').querySelector('button'); f && f.focus(); } }
+$('menuBtn').onclick = () => menu(!document.body.classList.contains('menu-open'));
+$('scrim').onclick = () => menu(false);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) menu(false); });
+$('side').addEventListener('click', (e) => { if (e.target.closest('[data-act]') && matchMedia('(max-width: 860px)').matches) setTimeout(() => menu(false), 50); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/grief-course/archive/sw.js', { scope: '/grief-course/archive/' }).catch(() => {});
 boot();

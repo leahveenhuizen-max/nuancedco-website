@@ -1,6 +1,6 @@
 // The Archive of You: lets the archive open like an app and load quickly.
 // Only the app's own files are cached. Course content and personal archives (/api/...) are never cached.
-const CACHE = 'archive-shell-v10';
+const CACHE = 'archive-shell-v11';
 const SHELL = ['/grief-course/archive/', '/grief-course/archive/archive.css', '/grief-course/archive/app.js', '/grief-course/archive/identity.js', '/grief-course/archive/icon-192.png'];
 
 self.addEventListener('install', (e) => {
