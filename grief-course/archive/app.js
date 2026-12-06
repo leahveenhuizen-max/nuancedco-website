@@ -185,7 +185,7 @@ function side() {
   h += item('Welcome letter', '', S.view === 'welcome', 'welcome');
   h += item('Meet Leah', '', S.view === 'meet', 'meet');
   h += item('Settings', '', S.view === 'settings', 'settings');
-  if (isAdmin) h += item('Notes for the gathering', '', S.view === 'gathering', 'gathering');
+  if (isAdmin) h += item('Leah\u2019s desk', 'testers and notes', S.view === 'gathering', 'gathering');
   h += `<div class="alcove">${cutting(64)}<div><b class="serif" style="font-size:20px">Your cutting</b><p class="muted" style="font-size:14px">${doneAll()} of ${all().length} exhibits hung. ${doneAll() ? 'Roots growing.' : 'Waiting for its first root.'}</p><details class="why"><summary>What is my cutting?</summary><p>A cutting is a small piece of a plant that grows roots in a glass of water before it is planted. Yours grows a new root, and then new leaves, each time you hang an exhibit.</p><p>Most of its growth happens quietly, underneath, where you can't always see it. Healing is often like that too.</p></details></div></div>`;
   h += `<button class="alcove" data-act="treasury" style="border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:12px 0 0;width:100%">${chest(64)}<div><b class="serif" style="font-size:20px">The Treasury</b><p class="muted" style="font-size:14px">Glowing with ${S.treasures.length} treasures</p></div></button>`;
   $('side').innerHTML = h;
@@ -759,7 +759,7 @@ async function keeperCarry(i, how) {
   keeperDraw();
 }
 function viewGathering() {
-  main.innerHTML = `<div class="title"><span class="kick">For Leah only</span><h1>Notes for the gathering</h1><p class="intro">Notes members chose to send to the weekly circle. Anonymous notes have no name or email attached.</p></div>
+  main.innerHTML = `<section class="panel"><span class="lbl">For Leah only</span><h2>Give someone a key</h2><p>Type a tester's or guest's email. They'll get "Your key to the Archive of You" from hello@nuancedco.com.au and choose their own password.</p><div class="row"><input type="email" id="invEm" placeholder="name@example.com" style="flex:1 1 240px"><button class="btn" data-act="invite">Send their key</button></div><span id="flash" class="resting" aria-live="polite"></span></section><div class="title"><span class="kick">For Leah only</span><h1>Notes for the gathering</h1><p class="intro">Notes members chose to send to the weekly circle. Anonymous notes have no name or email attached.</p></div>
   <div class="grid">${gatherItems.length ? gatherItems.map((g) => `<article class="treasure"><span class="lbl">${esc(new Date(g.at).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }))} · ${esc(g.from)}${g.email ? ' · ' + esc(g.email) : ''}</span><p>${esc(g.text)}</p><button class="link" data-act="gdel:${esc(g.key)}" style="align-self:flex-start">Remove</button></article>`).join('') : '<p class="panel muted">No notes yet.</p>'}</div>`;
 }
 document.addEventListener('click', async (ev) => {
@@ -772,6 +772,7 @@ document.addEventListener('click', async (ev) => {
   else if (a.startsWith('kchip:')) keeperSend(a.slice(6));
   else if (a.startsWith('kcarry:')) { const [, i, how] = a.split(':'); keeperCarry(+i, how); }
   else if (a.startsWith('gdel:')) { try { await api('/api/gathering?key=' + encodeURIComponent(a.slice(5)), { method: 'DELETE' }); gatherItems = gatherItems.filter((g) => g.key !== a.slice(5)); viewGathering(); } catch (e) {} }
+  else if (a === 'invite') { const em = $('invEm').value.trim(); if (!em) return; b.disabled = true; try { await api('/api/invite', { method: 'POST', body: JSON.stringify({ email: em }) }); $('flash').textContent = 'Key sent to ' + em + '. It can take a few minutes, and may land in spam.'; $('invEm').value = ''; } catch (e) { $('flash').textContent = 'That did not send. Check the email and try again.'; } b.disabled = false; }
   else if (a === 'gathering') { try { const r = await api('/api/gathering'); gatherItems = r.items || []; } catch (e) {} S.view = 'gathering'; render(true); }
 });
 
