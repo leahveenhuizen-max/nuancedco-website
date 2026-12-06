@@ -287,20 +287,29 @@ const flash = (m) => { const s = $('flash'); if (s) s.textContent = m; };
 const where = () => S.view === 'lesson' ? D.H[S.hall].name : ({ study: 'The Study', treasury: 'The Treasury', opening: 'Opening Night' }[S.view] || 'The archive');
 const archiveText = () => ['The Archive of You', '', S.statement, '', 'THE TREASURY', ...S.treasures.map((t) => '- ' + t.text), '', 'THE EXHIBITS', ...all().filter((id) => S.done[id] && S.ex[id]).map((id) => `${D.L[id].exhibit.name}\nThen: ${S.ex[id].then}\nNow: ${S.ex[id].now}\n`), '', 'MY TOOLS AND MAPS', actText(), '', 'THE STUDY', ...S.entries.map((e) => `${e.when} (${e.where})\n${e.text}\n`)].join('\n');
 
-/* ---------- sound: synthesised, off by default ---------- */
-let ac = null, timer = null, mode = 0;
-const MODES = ['Sound: off', 'Sound: rain on glass', 'Sound: fire in the hall'];
-function stopSound() { if (timer) clearInterval(timer); timer = null; if (ac) { try { ac.close(); } catch (e) {} } ac = null; }
-function noise(sec) { const b = ac.createBuffer(1, Math.floor(ac.sampleRate * sec), ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = mode === 2 ? last * 3.5 : w; } return b; }
-function layer(type, freq, vol) { const s = ac.createBufferSource(); s.buffer = noise(3); s.loop = true; const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; const g = ac.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(ac.destination); s.start(); }
-function startSound() {
-  try {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
-    if (mode === 1) { layer('lowpass', 900, 0.06); layer('highpass', 3500, 0.012); }
-    else { layer('lowpass', 420, 0.18); const burst = noise(0.03); timer = setInterval(() => { if (!ac || Math.random() > 0.45) return; const s = ac.createBufferSource(); s.buffer = burst; const g = ac.createGain(); g.gain.value = 0.05 + Math.random() * 0.12; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1500; s.connect(f).connect(g).connect(ac.destination); s.start(); }, 120); }
-  } catch (e) { mode = 0; }
+/* ---------- sound: recorded ambience loops, off by default ---------- */
+let ac = null, src = null, gain = null, mode = 0;
+const SOUNDS = [null, 'rain', 'fire', 'library'];
+const MODES = ['Sound: off', 'Sound: rain on the window', 'Sound: fire in the hearth', 'Sound: quiet library'];
+const bufs = {};
+function stopSound() {
+  if (gain && ac) { try { gain.gain.setTargetAtTime(0, ac.currentTime, 0.25); } catch (e) {} }
+  const s0 = src; src = null; setTimeout(() => { try { s0 && s0.stop(); } catch (e) {} }, 900);
 }
-$('sound').onclick = () => { stopSound(); mode = (mode + 1) % 3; if (mode) startSound(); $('sound').textContent = MODES[mode]; };
+async function startSound() {
+  const name = SOUNDS[mode]; if (!name) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') await ac.resume();
+    if (!bufs[name]) { const r = await fetch(`/grief-course/archive/sounds/${name}.mp3`); bufs[name] = await ac.decodeAudioData(await r.arrayBuffer()); }
+    if (SOUNDS[mode] !== name) return;
+    const b = bufs[name];
+    src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = 0.06; src.loopEnd = b.duration - 0.06;
+    gain = ac.createGain(); gain.gain.value = 0; src.connect(gain).connect(ac.destination);
+    src.start(0, 0.06); gain.gain.setTargetAtTime(name === 'fire' ? 0.95 : 0.7, ac.currentTime, 0.8);
+  } catch (e) { mode = 0; $('sound').textContent = MODES[0]; }
+}
+$('sound').onclick = () => { stopSound(); mode = (mode + 1) % SOUNDS.length; $('sound').textContent = MODES[mode]; if (mode) startSound(); };
 
 /* ---------- read aloud ---------- */
 function speak() {
