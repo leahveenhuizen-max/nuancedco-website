@@ -70,6 +70,8 @@ $('fSet').addEventListener('submit', (ev) => {
     if (a !== b) { err('Those two passwords don\u2019t match.'); return; }
     // An invite link has a token and no account yet; a recovery link has already signed the person in.
     me = pendingToken ? await acceptInvite(pendingToken.token, a) : await updateUser({ password: a });
+    // Sign in properly so the members-only pages can see the session cookie.
+    if (me && me.email) { try { me = await login(me.email, a); } catch (e) {} }
     pendingToken = null;
     openDoor();
   });
@@ -111,7 +113,7 @@ async function enter() {
     if (!server && local) queueSave();
     render(true);
   } catch (e) {
-    if (e.signin) { leave(); err('Please sign in again.'); return; }
+    if (e.signin) { leave(); showForm('fLogin', 'Welcome back'); err('Please sign in with your email and the password you just chose.'); return; }
     main.innerHTML = '<div class="panel"><h2>The archive didn’t open properly</h2><p>Check your connection and refresh the page. If it keeps happening, email <a href="mailto:hello@nuancedco.com.au">hello@nuancedco.com.au</a>.</p></div>';
   }
 }
