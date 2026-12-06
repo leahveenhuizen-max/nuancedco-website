@@ -340,3 +340,5 @@ body.keeper-open .lanternBtn{display:none}
 .mood.keepermood{background:#2A1F1A;color:#FFF3D6;border-color:#C4963E}
 nav.side .nb[data-act=kopen]{background:#2A1F1A;color:#FFF3D6;border-radius:12px}
 nav.side .nb[data-act=kopen] small{color:#E8C27A}
+.btn.keeperbtn{background:#2A1F1A;border-color:#C4963E;color:#FFF3D6}
+main:focus{outline:none}
