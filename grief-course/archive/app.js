@@ -327,9 +327,9 @@ document.addEventListener('click', async (ev) => {
   if (a === 'flip') { const f = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', String(!f)); return; }
   if (a.startsWith('ptimer:')) { let left = +a.slice(7) * 60; clearInterval(window.__pt); const tk = () => { const el = $('ptime'); if (!el) { clearInterval(window.__pt); return; } el.textContent = left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Done. Gently back.'; if (left-- <= 0) clearInterval(window.__pt); }; tk(); window.__pt = setInterval(tk, 1000); return; }
   if (a.startsWith('tour:')) { tour(+a.slice(5)); return; }
-  if (a === 'welcomed') { S.welcomed = true; S.view = 'map'; change(true); if (!S.toured) setTimeout(() => tour(0), 500); return; }
+  if (a === 'welcomed') { const kc = $('kConsent'); if (kc) S.keeperOk = kc.checked; S.welcomed = true; S.view = 'map'; change(true); if (!S.toured) setTimeout(() => tour(0), 500); return; }
   if (a.startsWith('hall:')) { S.view = 'hall'; S.hall = +a.slice(5); change(true); }
-  else if (a.startsWith('lesson:')) { S.welcomed = true; S.lesson = a.slice(7); S.hall = hallOf(S.lesson); S.view = 'lesson'; S.last = S.lesson; S.pi = 0; try { speechSynthesis.cancel(); } catch (e) {} change(true); }
+  else if (a.startsWith('lesson:')) { if ($('kConsent')) S.keeperOk = $('kConsent').checked; S.welcomed = true; S.lesson = a.slice(7); S.hall = hallOf(S.lesson); S.view = 'lesson'; S.last = S.lesson; S.pi = 0; try { speechSynthesis.cancel(); } catch (e) {} change(true); }
   else if (['map', 'welcome', 'study', 'treasury', 'opening', 'meet', 'settings'].includes(a)) { S.view = a; change(true); }
   else if (a === 'hang') { const L = D.L[S.lesson]; S.ex[S.lesson] = { then: $('tThen').value.trim() || L.exhibit.then, now: $('tNow').value.trim() || L.exhibit.now }; S.done[S.lesson] = true; justHung = S.lesson; change(); ceremonyHang(S.lesson); }
   else if (a === 'unhang') { S.done[S.lesson] = false; change(); }
@@ -486,6 +486,9 @@ function viewWelcome() {
     <li>Your words are private and saved as you go. Nobody else reads them.</li>
     <li>If it gets heavy, the <b>Need support now?</b> button is on every page.</li>
   </ul>
+  <h2>Meet the Keeper</h2>
+  <p>A lantern glows in the corner of every page. That is the Keeper, a gentle guide who looks after the archive. The Keeper listens, asks one question at a time, helps you find your way, and can carry a note to the weekly gathering if you ask. The Keeper is an AI, not a person, therapist or crisis service. Your messages go to an AI service (Anthropic) to write each reply, and Nuanced Co. does not save your conversations. <a href="/privacy#archive">Privacy details</a>.</p>
+  <label class="consentrow"><input type="checkbox" id="kConsent" ${S.keeperOk ? 'checked' : ''}> Yes, I would like the Keeper to walk with me. I understand it is an AI guide.</label>
   <p class="big">Start in the Entrance Hall. It takes about half an hour and sets up everything else.</p>
   <div class="row"><button class="btn" data-act="welcomed">Show me the map</button><button class="btn ghost" data-act="lesson:0.1">Go straight to the Entrance Hall</button></div>
   <p class="sign">With you at every door,<br><span class="serif">Leah</span> · Nuanced Co.</p>
