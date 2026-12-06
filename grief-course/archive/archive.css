@@ -337,3 +337,6 @@ body.keeper-open .lanternBtn{display:none}
 #keeperBtn.lanternBtn{background:none;border:0;box-shadow:none;animation:none;padding:0 6px 10px;left:18px;bottom:0;min-height:0;border-radius:0}
 #keeperBtn.lanternBtn{left:auto;right:14px;bottom:62px}
 @media(max-width:640px){#keeperBtn.lanternBtn{bottom:58px;right:8px}}
+.mood.keepermood{background:#2A1F1A;color:#FFF3D6;border-color:#C4963E}
+nav.side .nb[data-act=kopen]{background:#2A1F1A;color:#FFF3D6;border-radius:12px}
+nav.side .nb[data-act=kopen] small{color:#E8C27A}

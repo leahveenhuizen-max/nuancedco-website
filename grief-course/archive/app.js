@@ -168,6 +168,7 @@ function side() {
   if (S.last && D.L[S.last]) h += `<button class="cont" data-act="lesson:${S.last}"><b>Continue where I left off</b><span>${esc(D.L[S.last].exhibit.name)} · Lesson ${S.last}</span></button>`;
   h += item('The map', doneAll() + ' of ' + all().length + ' hung', S.view === 'map', 'map');
   h += '<div class="grp">My spaces</div>';
+  h += item('Talk with the Keeper', 'your guide', false, 'kopen');
   h += item('The Study', S.entries.length + ' entries', S.view === 'study', 'study');
   h += item('The Treasury', S.treasures.length + ' treasures', S.view === 'treasury', 'treasury');
   h += '<div class="grp">The halls</div>';
@@ -459,8 +460,8 @@ const MOODS = {
 };
 function viewArrive() {
   const m = S.mood && S.mood.date === new Date().toDateString() ? S.mood.v : null, M = m && MOODS[m], nx = nextLesson();
-  main.innerHTML = `<section class="arrive"><span class="kick">The lantern by the door</span><h1>How are you arriving today?</h1><p class="intro">There is no wrong answer. The archive will meet you where you are. <button class="link" data-act="kopen">Or talk it through with the Keeper.</button></p>
-  <div class="moods">${Object.entries(MOODS).map(([k, v]) => `<button class="mood" aria-pressed="${m === k}" data-act="mood:${k}"><span aria-hidden="true">${v.e}</span><b>${v.h}</b></button>`).join('')}</div>
+  main.innerHTML = `<section class="arrive"><span class="kick">The lantern by the door</span><h1>How are you arriving today?</h1><p class="intro">There is no wrong answer. The archive will meet you where you are.</p>
+  <div class="moods">${Object.entries(MOODS).map(([k, v]) => `<button class="mood" aria-pressed="${m === k}" data-act="mood:${k}"><span aria-hidden="true">${v.e}</span><b>${v.h}</b></button>`).join('')}<button class="mood keepermood" data-act="kopen"><span aria-hidden="true">\uD83C\uDFEE</span><b>Talk with the Keeper</b></button></div>
   ${M ? `<div class="moodr"><p class="serif" style="font-size:22px">${esc(M.r)}</p><div class="row">${m === 'heavy' ? `<button class="btn" data-act="lesson:0.2">Open my Curator\u2019s Kit</button><button class="btn ghost" data-act="helpme">Need support now?</button>` : m === 'tired' ? `<button class="btn" data-act="study">A line in my Study</button><button class="btn ghost" data-act="treasury">Visit the Treasury</button>` : m === 'tender' ? `<button class="btn" data-act="treasury">Visit the Treasury</button>${nx ? `<button class="btn ghost" data-act="lesson:${nx}">One gentle lesson</button>` : ''}` : `${nx ? `<button class="btn" data-act="lesson:${nx}">${S.last ? 'Continue' : 'Begin'}: ${esc(D.L[nx].title)}</button>` : '<button class="btn" data-act="opening">Opening Night</button>'}`}<button class="btn ghost" data-act="map">Go to the map</button></div></div>` : `<button class="link" data-act="map">Skip for today</button>`}</section>`;
 }
 function viewWelcome() {
