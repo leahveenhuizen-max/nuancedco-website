@@ -295,3 +295,45 @@ body.keeper-open #keeperBtn{display:none}
 @media (prefers-reduced-motion:reduce){#keeperBtn,.typing i{animation:none}}
 .letter .consentrow{display:flex;gap:12px;align-items:flex-start;background:#F6F1E9;border:1.5px solid #C4963E;border-radius:12px;padding:12px 14px;font-size:16px;cursor:pointer}
 .letter .consentrow input{width:24px;height:24px;flex:none;accent-color:#6B4570;margin-top:2px}
+/* ---------- version 6: fixes and readable front door ---------- */
+[hidden]{display:none!important}
+/* front door */
+#gate{background:linear-gradient(180deg,#1E1530 0%,#3F2A4A 38%,#6B4570 70%,#9668A4 100%)}
+#gate svg.sky{opacity:.9}
+#gate::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 88%,rgba(232,164,62,.28),transparent 55%);pointer-events:none}
+.gtitle{left:50%;translate:-50% 0;top:clamp(18px,5vh,48px);text-align:center;width:min(92vw,720px);z-index:3;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.gtitle span{font-size:15px!important;letter-spacing:.04em;color:#F6F1E9!important}
+.gtitle .serif{font-size:clamp(42px,7vw,72px)!important;line-height:1.05;color:#FFF3D6}
+.gtitle::after{content:"Your story, kept safe. Walk through at your own pace.";display:block;margin-top:8px;font-size:17px;color:#EDE6D8}
+.signin{width:min(380px,92vw);padding:28px 26px;gap:12px;border-radius:22px;background:#FFFDF6;border:2px solid #C4963E;box-shadow:0 22px 60px rgba(0,0,0,.5);z-index:4}
+.signin h1{font-size:34px!important;margin:0;color:#2A1F1A}
+.signin .lbl{font-size:15px;color:#2A1F1A!important}
+.signin input{min-height:52px;font-size:17px;border:1.5px solid #CBBFAA}
+.signin .gmsg{font-size:17px;line-height:1.5;margin:0;color:#2A1F1A}
+.signin .btn{min-height:52px;font-size:17px;background:#2A1F1A!important;border-color:#2A1F1A!important;color:#FFF3D6!important}
+.signin .glink{font-size:15px;color:#6B4570;text-align:left}
+.gerr{color:#8E2F3F;font-weight:700;margin:0}
+.gsupport{left:50%;translate:-50% 0;bottom:14px;background:rgba(30,21,48,.85);padding:8px 14px;border-radius:99px;font-size:14px;color:#FFF3D6;white-space:nowrap;z-index:5}
+@media(min-width:761px){.signin{right:max(5vw,24px)}.doorway{margin-bottom:8vh}}
+@media(max-width:760px){#gate svg.sky{opacity:.55}.gtitle .serif{font-size:40px!important}.gtitle::after{font-size:15px}.doorway{display:none}.signin{position:absolute;top:auto;bottom:64px;left:50%;right:auto;translate:-50% 0;transform:none;max-height:calc(100vh - 220px);overflow-y:auto}.gsupport{white-space:normal;width:max-content;max-width:92vw;text-align:center}}
+/* the cutting explained */
+.why{margin-top:6px;font-size:14px}
+.why summary{cursor:pointer;color:var(--pur);font-weight:700;min-height:32px;display:flex;align-items:center}
+.why p{margin:6px 0 0;color:var(--mid);line-height:1.5}
+/* the lantern */
+.lanternBtn{position:fixed;left:18px;bottom:0;z-index:6;background:none;border:0;padding:0 6px 10px;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;color:#FFF3D6}
+.lanternBtn .hl{display:block;transform-origin:40px 0;animation:sway 5s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(42,31,26,.4))}
+.lanternBtn .halo2{opacity:.28;animation:flick 2.4s ease-in-out infinite}
+.lanternBtn .flame2{transform-origin:40px 84px;animation:flame 1.6s ease-in-out infinite}
+.lanternBtn span{background:#2A1F1A;padding:6px 12px;border-radius:99px;font-weight:700;font-size:14px;margin-top:-4px;box-shadow:0 6px 14px rgba(42,31,26,.35)}
+.lanternBtn:hover .halo2,.lanternBtn:focus-visible .halo2{opacity:.55}
+.lanternBtn:focus-visible{outline:3px solid #C4963E;outline-offset:4px;border-radius:14px}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes flame{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.08)}60%{transform:scale(1.06,.95)}}
+body.keeper-open .lanternBtn{display:none}
+@media(max-width:640px){.lanternBtn .hl{width:54px;height:88px}.lanternBtn span{font-size:12px;padding:4px 10px}}
+@media(min-width:1200px){body.keeper-open .shell{margin-right:440px}}
+@media (prefers-reduced-motion:reduce){.lanternBtn .hl,.lanternBtn .halo2,.lanternBtn .flame2{animation:none}}
+#keeperBtn.lanternBtn{background:none;border:0;box-shadow:none;animation:none;padding:0 6px 10px;left:18px;bottom:0;min-height:0;border-radius:0}
+#keeperBtn.lanternBtn{left:auto;right:14px;bottom:62px}
+@media(max-width:640px){#keeperBtn.lanternBtn{bottom:58px;right:8px}}

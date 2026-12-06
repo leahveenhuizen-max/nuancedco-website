@@ -87,7 +87,7 @@ async function boot() {
     }
   } catch (e) { showForm('fLogin', 'Welcome back'); err(friendly(e)); return; }
   me = await getUser().catch(() => null);
-  if (me) { $('welcomeTxt').textContent = `Welcome back${me.name ? ', ' + me.name.split(' ')[0] : ''}. Your archive is just as you left it.`; showForm('fWelcome', 'Welcome back'); }
+  if (me) { $('welcomeTxt').textContent = 'Your archive is just as you left it. Go at your own pace today.'; showForm('fWelcome', 'Welcome back'); }
   else showForm('fLogin', 'Welcome back');
 }
 /* ---------- loading and saving ---------- */
@@ -178,7 +178,7 @@ function side() {
   h += item('Welcome letter', '', S.view === 'welcome', 'welcome');
   h += item('Meet Leah', '', S.view === 'meet', 'meet');
   if (isAdmin) h += item('Notes for the gathering', '', S.view === 'gathering', 'gathering');
-  h += `<div class="alcove">${cutting(64)}<div><b class="serif" style="font-size:20px">Your cutting</b><p class="muted" style="font-size:14px">${doneAll()} of ${all().length} exhibits hung. Roots growing.</p></div></div>`;
+  h += `<div class="alcove">${cutting(64)}<div><b class="serif" style="font-size:20px">Your cutting</b><p class="muted" style="font-size:14px">${doneAll()} of ${all().length} exhibits hung. ${doneAll() ? 'Roots growing.' : 'Waiting for its first root.'}</p><details class="why"><summary>What is my cutting?</summary><p>A cutting is a small piece of a plant that grows roots in a glass of water before it is planted. Yours grows a new root, and then new leaves, each time you hang an exhibit.</p><p>Most of its growth happens quietly, underneath, where you can't always see it. Healing is often like that too.</p></details></div></div>`;
   h += `<button class="alcove" data-act="treasury" style="border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:12px 0 0;width:100%">${chest(64)}<div><b class="serif" style="font-size:20px">The Treasury</b><p class="muted" style="font-size:14px">Glowing with ${S.treasures.length} treasures</p></div></button>`;
   $('side').innerHTML = h;
 }
@@ -680,7 +680,7 @@ const whereNow = () => S.view === 'lesson' ? `${D.H[S.hall].name}, lesson "${D.L
 const lantern = (s = 28) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M16 2v4M11 6h10l2 4H9z" stroke="#2A1F1A" stroke-width="1.6" fill="#C4963E"/><rect x="9" y="10" width="14" height="16" rx="3" fill="#FFF3D6" stroke="#2A1F1A" stroke-width="1.6"/><path d="M16 14c3 3 3 6 0 9-3-3-3-6 0-9Z" fill="#E8A43E"/><path d="M8 26h16v3H8z" fill="#2A1F1A"/></svg>`;
 function keeperInit() {
   if ($('keeperBtn')) return;
-  const b = document.createElement('button'); b.id = 'keeperBtn'; b.className = 'btn'; b.innerHTML = `${lantern(22)}<span>The Keeper</span>`; b.setAttribute('aria-haspopup', 'dialog'); b.onclick = () => keeperOpen();
+  const b = document.createElement('button'); b.id = 'keeperBtn'; b.className = 'btn'; b.innerHTML = `<svg class="hl" aria-hidden="true" viewBox="0 0 80 130" width="74" height="120"><path d="M40 0v18" stroke="#2A1F1A" stroke-width="2.5"/><circle cx="40" cy="22" r="5" fill="none" stroke="#2A1F1A" stroke-width="2.5"/><ellipse class="halo2" cx="40" cy="74" rx="38" ry="38" fill="#E8A43E"/><path d="M22 34h36l6 10H16z" fill="#2A1F1A"/><path d="M20 44h40v56H20z" fill="#FFF3D6" opacity=".92"/><path d="M20 44h40v56H20z" fill="none" stroke="#2A1F1A" stroke-width="3"/><path d="M40 44v56M20 72h40" stroke="#2A1F1A" stroke-width="2" opacity=".5"/><g class="flame2"><path d="M40 56c9 10 9 19 0 28-9-9-9-18 0-28Z" fill="#E8A43E"/><path d="M40 66c4 5 4 9 0 13-4-4-4-8 0-13Z" fill="#FFF3D6"/></g><path d="M16 100h48l-6 10H22z" fill="#2A1F1A"/></svg><span>Talk with the Keeper</span>`; b.className = 'lanternBtn'; b.setAttribute('aria-haspopup', 'dialog'); b.onclick = () => keeperOpen();
   document.body.appendChild(b);
   const p = document.createElement('aside'); p.id = 'keeper'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'kH'); p.hidden = true;
   document.body.appendChild(p);
