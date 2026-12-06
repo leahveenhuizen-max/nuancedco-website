@@ -344,7 +344,7 @@ nav.side .nb[data-act=kopen] small{color:#E8C27A}
 main:focus{outline:none}
 /* ---------- version 7 ---------- */
 #help{display:none!important}
-nav.side .nb.supportnb{background:#C07A8A;color:#fff;border-radius:12px;font-weight:700}
+nav.side .nb.supportnb{background:#8E4A5A;color:#fff;border-radius:12px;font-weight:700}
 nav.side .nb.supportnb small{color:#fff;opacity:.9}
 .kchips{flex-wrap:wrap;overflow:visible}
 .kchips .chip{white-space:normal;flex:1 1 auto;text-align:center}
