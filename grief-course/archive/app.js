@@ -112,7 +112,7 @@ async function enter() {
     const server = mine.state;
     S = Object.assign(fresh(), (local && server && (local.savedAt || '') > (server.savedAt || '')) ? local : (server || local || {}));
     if (!S.act) S.act = {};
-    if (!S.welcomed) S.view = 'welcome'; else if (['arrive', 'welcome', 'gathering'].includes(S.view) || !S.view) S.view = 'map';
+    if (!S.welcomed) S.view = 'welcome'; else S.view = 'map';
     if (!server && local) queueSave();
     render(true);
   } catch (e) {
