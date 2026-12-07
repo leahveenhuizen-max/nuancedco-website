@@ -218,7 +218,7 @@ function viewLesson() {
   const canSpeak = 'speechSynthesis' in window;
   main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.name)} · Lesson ${id}</span><h1>${esc(L.title)}</h1><p class="meta">Lesson ${idx + 1} of ${ids.length} · about 15 minutes · <button class="link" data-act="hall:${S.hall}">back to ${esc(hl.name)}</button> · <button class="link" data-act="map">map</button></p><div class="dots" aria-hidden="true">${hl.ids.map((x) => `<i class="${x === id ? 'on' : S.done[x] ? 'done' : ''}"></i>`).join('')}</div></div>
   ${L.key ? `<section class="keycard" style="--hc:${HX[S.hall].c}"><span class="lbl">The key idea</span><p>${esc(L.key)}</p></section>` : ''}
-  <section class="panel">${canSpeak ? `<div class="listen noprint"><button class="btn ghost" data-act="speak">Read this lesson aloud</button><button class="btn ghost" data-act="hush">Stop</button><span class="muted" style="font-size:14px">Uses your device's own voice.</span></div>` : ''}<div class="prose" id="prose">${bodyHtml(L.body)}${L.more ? `<h3 class="deeper">Going a little deeper</h3>${L.more.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}</div></section>
+  <section class="panel">${canSpeak ? `<div class="listen noprint"><button class="btn ghost" data-act="speak">Read this lesson aloud</button><button class="btn ghost" data-act="hush">Stop</button>${voiceControls()}<span class="muted" style="font-size:13px;flex-basis:100%">Voices come from your device. On iPhone or Mac, nicer voices can be downloaded in Settings, Accessibility, Spoken Content.</span></div>` : ''}<div class="prose" id="prose">${bodyHtml(L.body)}${L.more ? `<h3 class="deeper">Going a little deeper</h3>${L.more.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}</div></section>
   ${L.flip ? `<section class="panel flipwrap noprint"><span class="lbl">Old story, kinder truth · tap the card</span><button class="flip" data-act="flip" aria-pressed="false"><span class="face front"><small>The old story</small><b class="serif">"${esc(L.flip.old)}"</b><em>Tap to turn it over</em></span><span class="face back"><small>A kinder truth</small><b class="serif">${esc(L.flip.kind)}</b></span></button></section>` : ''}
   ${L.research ? `<section class="panel research"><span class="lbl">What the research says</span><p>${esc(L.research.f)}</p><p class="cite">${esc(L.research.c)} · <a href="https://doi.org/${esc(L.research.doi)}" target="_blank" rel="noopener">read the study</a></p></section>` : ''}
   ${L.practice ? `<section class="panel practice noprint"><span class="lbl">A ${L.practice.mins}-minute practice</span><h2>${esc(L.practice.h)}</h2><ol>${L.practice.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><div class="row"><button class="btn ghost" data-act="ptimer:${L.practice.mins}">Start a ${L.practice.mins}-minute timer</button><span id="ptime" class="serif" style="font-size:24px" aria-live="polite"></span></div></section>` : ''}
@@ -313,13 +313,27 @@ async function startSound() {
 $('sound').onclick = () => { stopSound(); mode = (mode + 1) % SOUNDS.length; $('sound').textContent = MODES[mode]; if (mode) startSound(); };
 
 /* ---------- read aloud ---------- */
+const QUALITY = /natural|premium|enhanced|neural|siri|google|online/i;
+function voiceList() {
+  const all = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter((x) => /^en/i.test(x.lang));
+  const score = (x) => (QUALITY.test(x.name) ? 4 : 0) + (/en-AU/i.test(x.lang) ? 3 : /en-GB|en-NZ|en-IE/i.test(x.lang) ? 2 : 1) - (/compact|novelty|whisper|bells|bubbles|cellos|zarvox|trinoids|bad news|good news|jester|organ|superstar|wobble|albert|boing/i.test(x.name) ? 10 : 0);
+  return all.sort((a, b) => score(b) - score(a)).filter((x) => score(x) > 0);
+}
+function pickVoice() { const vs = voiceList(); return vs.find((x) => x.name === S.voice) || vs[0]; }
 function speak() {
   const synth = window.speechSynthesis; synth.cancel();
-  const text = [...document.querySelectorAll('#prose p')].map((p) => p.textContent).join('\n\n');
-  const u = new SpeechSynthesisUtterance(text);
-  const v = synth.getVoices().find((x) => /en-AU/i.test(x.lang)) || synth.getVoices().find((x) => /^en/i.test(x.lang));
-  if (v) u.voice = v; u.rate = 0.95; synth.speak(u);
+  const parts = [...document.querySelectorAll('#prose p, #prose h3')].map((p) => p.textContent.trim()).filter(Boolean);
+  // Speak paragraph by paragraph: smoother, and avoids long-text cut-offs in some browsers.
+  parts.forEach((t) => { const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.rate = S.rate || 1.1; u.pitch = 1; synth.speak(u); });
 }
+function voiceControls() {
+  const vs = voiceList();
+  const rates = [[0.9, 'Slower'], [1.1, 'Normal'], [1.3, 'Faster'], [1.6, 'Fastest']];
+  return `<label class="sr" for="voiceSel">Voice</label><select id="voiceSel" class="vsel" aria-label="Choose a voice">${vs.length ? vs.map((v) => `<option value="${esc(v.name)}" ${pickVoice() && pickVoice().name === v.name ? 'selected' : ''}>${esc(v.name.replace(/\s*\(.*\)$/, ''))} · ${esc(v.lang)}</option>`).join('') : '<option>Default voice</option>'}</select>
+  <div class="seg" role="group" aria-label="Reading speed">${rates.map(([r, l]) => `<button aria-pressed="${(S.rate || 1.1) === r}" data-act="rate:${r}">${l}</button>`).join('')}</div>`;
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { const el = $('voiceSel'); if (el && S && S.view === 'lesson') { const w = document.createElement('div'); w.innerHTML = voiceControls(); el.replaceWith(w.querySelector('select')); } };
+document.addEventListener('change', (e) => { if (e.target.id === 'voiceSel' && S) { S.voice = e.target.value; queueSave(); if (speechSynthesis.speaking) speak(); } });
 
 /* ---------- install prompt (Android and desktop) ---------- */
 let installEvt = null;
@@ -339,6 +353,7 @@ document.addEventListener('click', async (ev) => {
   if (a === 'cclose') { closeCeremony(); return; }
   if (a === 'cmap') { closeCeremony('map'); return; }
   if (a === 'lights') { raiseLights(); return; }
+  if (a.startsWith('rate:')) { S.rate = +a.slice(5); queueSave(); document.querySelectorAll('[data-act^="rate:"]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (speechSynthesis.speaking) speak(); return; }
   if (a.startsWith('mood:')) { S.mood = { date: new Date().toDateString(), v: a.slice(5) }; if (S.view !== 'arrive') S.view = 'arrive'; change(true); return; }
   if (a === 'skipin') { S.mood = { date: new Date().toDateString(), v: 'skip' }; change(); return; }
   if (a === 'nocheckin') { S.noCheckin = !S.noCheckin; change(); return; }
