@@ -232,9 +232,21 @@ function viewLesson() {
   <div class="row"><button class="btn" data-act="hang">Hang this exhibit</button><button class="link" data-act="rest">${e.rest ? 'Resting. Come back when you are ready' : 'Not ready yet'}</button></div>`}
   </section>
   <section class="panel noprint"><span class="lbl">Keep reflecting · goes to your Study</span><p>${esc(D.P[S.hall][S.pi % D.P[S.hall].length])}</p><label class="lbl" for="tStudy">Your entry</label><textarea id="tStudy" placeholder="A sentence is enough."></textarea><div class="row"><button class="btn ghost" data-act="studysave">Save to my Study</button><button class="link" data-act="nextp">Another prompt</button><span id="flash" class="resting" aria-live="polite"></span></div></section>
-  <section class="panel noprint"><label class="lbl" for="tTr">Did you discover something you love about yourself?</label><div class="row"><input type="text" id="tTr" placeholder="I love that I..." style="flex:1 1 220px"><button class="btn ghost" data-act="trsave">Add to my Treasury</button></div></section>
+  ${treasureAsk()}
   <section class="panel closing noprint"><span class="lbl">Before you go</span><p class="serif" style="font-size:22px">Close the door gently.</p><p>Take one slow breath. Notice your feet on the floor. Whatever came up in this room can stay here until you come back. ${S.done[id] ? 'Your exhibit is hung and your candle is lit.' : 'You can come back to the exhibit any time.'}</p><div class="row"><button class="btn ghost" data-act="map">Back to the map</button><button class="btn ghost" data-act="study">Write in my Study</button><button class="link" data-act="arrive">How am I doing?</button></div></section>
   <div class="pager">${prev ? `<button class="btn ghost" data-act="lesson:${prev}">Previous: ${esc(D.L[prev].title)}</button>` : '<span></span>'}${next ? `<button class="btn" data-act="lesson:${next}">Next: ${esc(D.L[next].title)}</button>` : '<button class="btn" data-act="opening">Go to Opening Night</button>'}</div>`;
+}
+const TRQ = [
+  ['What is one thing you did today that took effort, even if nobody saw it?', 'Today I...'],
+  ['What is something about you that you can respect, even if you cannot love it yet?', 'I respect that I...'],
+  ['What would someone who really gets you say they appreciate about you?', 'They would say I...'],
+  ['What has your brain been quietly good at all along?', 'My brain is good at...'],
+  ['What did younger you get right, without knowing it?', 'Younger me...'],
+  ['Did you discover something you love about yourself?', 'I love that I...'],
+];
+function treasureAsk() {
+  const i = ((S.tq || 0) + all().indexOf(S.lesson)) % TRQ.length; const [q, ph] = TRQ[i < 0 ? 0 : i];
+  return `<section class="panel noprint"><span class="lbl">For your Treasury</span><label class="serif" for="tTr" style="font-size:21px">${esc(q)}</label><p class="muted" style="font-size:15px">Love can come later. Noticing, respecting or liking is plenty, and so is leaving this blank today.</p><div class="row"><input type="text" id="tTr" placeholder="${esc(ph)}" style="flex:1 1 220px"><button class="btn ghost" data-act="trsave">Add to my Treasury</button></div><div class="row"><button class="link" data-act="trnext">Another way in</button><button class="link" data-act="trhard">This one is hard for me</button></div></section>`;
 }
 function viewStudy() {
   const pr = D.P.flat();
@@ -370,6 +382,8 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'unhang') { S.done[S.lesson] = false; change(); }
   else if (a === 'rest') { S.ex[S.lesson] = Object.assign({}, S.ex[S.lesson], { rest: true, then: $('tThen').value, now: $('tNow').value }); change(); }
   else if (a === 'nextp') { S.pi++; render(); }
+  else if (a === 'trnext') { S.tq = (S.tq || 0) + 1; render(); }
+  else if (a === 'trhard') keeperOpen('I find it really hard to name anything I like or love about myself.');
   else if (a === 'studysave') { const v = $('tStudy').value.trim(); if (!v) return; S.entries.unshift({ when: new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }), where: where(), text: v }); change(); flash('Saved to your Study'); }
   else if (a === 'trsave') { const v = $('tTr').value.trim(); if (!v) return; S.treasures.unshift({ text: v, where: where() }); change(); flash('Added. The chest glows a little brighter.'); }
   else if (a.startsWith('delentry:')) { S.entries.splice(+a.slice(9), 1); change(); }
