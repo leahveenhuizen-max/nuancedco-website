@@ -219,9 +219,9 @@ function viewLesson() {
   main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.name)} · Lesson ${id}</span><h1>${esc(L.title)}</h1><p class="meta">Lesson ${idx + 1} of ${ids.length} · about 15 minutes · <button class="link" data-act="hall:${S.hall}">back to ${esc(hl.name)}</button> · <button class="link" data-act="map">map</button></p><div class="dots" aria-hidden="true">${hl.ids.map((x) => `<i class="${x === id ? 'on' : S.done[x] ? 'done' : ''}"></i>`).join('')}</div></div>
   ${L.key ? `<section class="keycard" style="--hc:${HX[S.hall].c}"><span class="lbl">The key idea</span><p>${esc(L.key)}</p></section>` : ''}
   <section class="panel">${canSpeak ? `<div class="listen noprint"><button class="btn ghost" data-act="speak">Read this lesson aloud</button><button class="btn ghost" data-act="hush">Stop</button>${voiceControls()}<span class="muted" style="font-size:13px;flex-basis:100%">Voices come from your device. On iPhone or Mac, nicer voices can be downloaded in Settings, Accessibility, Spoken Content.</span></div>` : ''}<div class="prose" id="prose">${bodyHtml(L.body)}${L.more ? `<h3 class="deeper">Going a little deeper</h3>${L.more.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}</div></section>
-  ${L.flip ? `<section class="panel flipwrap noprint"><span class="lbl">Old story, kinder truth · tap the card</span><button class="flip" data-act="flip" aria-pressed="false"><span class="face front"><small>The old story</small><b class="serif">"${esc(L.flip.old)}"</b><em>Tap to turn it over</em></span><span class="face back"><small>A kinder truth</small><b class="serif">${esc(L.flip.kind)}</b></span></button></section>` : ''}
+  ${L.flip ? `<section class="panel flipwrap noprint"><span class="lbl">Old story, kinder truth · tap the card</span><button class="flip" data-act="flip" aria-pressed="false"><span class="face front"><small>The old story</small><b class="serif">"${esc(L.flip.old)}"</b><em>Tap to turn it over</em></span><span class="face back"><small>A kinder truth</small><b class="serif">${esc(L.flip.kind)}</b></span></button>${hardRow('flip')}</section>` : ''}
   ${L.research ? `<section class="panel research"><span class="lbl">What the research says</span><p>${esc(L.research.f)}</p><p class="cite">${esc(L.research.c)} · <a href="https://doi.org/${esc(L.research.doi)}" target="_blank" rel="noopener">read the study</a></p></section>` : ''}
-  ${L.practice ? `<section class="panel practice noprint"><span class="lbl">A ${L.practice.mins}-minute practice</span><h2>${esc(L.practice.h)}</h2><ol>${L.practice.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><div class="row"><button class="btn ghost" data-act="ptimer:${L.practice.mins}">Start a ${L.practice.mins}-minute timer</button><span id="ptime" class="serif" style="font-size:24px" aria-live="polite"></span></div></section>` : ''}
+  ${L.practice ? `<section class="panel practice noprint"><span class="lbl">A ${L.practice.mins}-minute practice</span><h2>${esc(L.practice.h)}</h2><ol>${L.practice.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><div class="row"><button class="btn ghost" data-act="ptimer:${L.practice.mins}">Start a ${L.practice.mins}-minute timer</button><span id="ptime" class="serif" style="font-size:24px" aria-live="polite"></span></div>${hardRow('practice')}</section>` : ''}
   ${activity(id)}
   <section class="panel exhibit" aria-labelledby="exh"><span class="lbl">Your exhibit · about 10 minutes</span><h2 id="exh">${esc(L.exhibit.name)}</h2>
   ${L.note ? `<p class="note">${esc(L.note)}</p>` : ''}<p>${esc(L.exhibit.task)}</p>
@@ -229,13 +229,20 @@ function viewLesson() {
   : `<label class="lbl" for="tThen">What was said, or what you used to believe</label><textarea id="tThen" placeholder="${esc(L.exhibit.then)}">${esc(e.then || '')}</textarea>
   <label class="lbl" for="tNow">Your new caption: what you know now</label><textarea id="tNow" placeholder="${esc(L.exhibit.now)}">${esc(e.now || '')}</textarea>
   <p class="sample">The grey words are an example. Write your own, or keep both lines just as they are: both can be true.</p>
-  <div class="row"><button class="btn" data-act="hang">Hang this exhibit</button><button class="link" data-act="rest">${e.rest ? 'Resting. Come back when you are ready' : 'Not ready yet'}</button></div>`}
+  <div class="row"><button class="btn" data-act="hang">Hang this exhibit</button><button class="link" data-act="rest">${e.rest ? 'Resting. Come back when you are ready' : 'Not ready yet'}</button></div>${hardRow('exhibit')}`}
   </section>
-  <section class="panel noprint"><span class="lbl">Keep reflecting · goes to your Study</span><p>${esc(D.P[S.hall][S.pi % D.P[S.hall].length])}</p><label class="lbl" for="tStudy">Your entry</label><textarea id="tStudy" placeholder="A sentence is enough."></textarea><div class="row"><button class="btn ghost" data-act="studysave">Save to my Study</button><button class="link" data-act="nextp">Another prompt</button><span id="flash" class="resting" aria-live="polite"></span></div></section>
+  <section class="panel noprint"><span class="lbl">Keep reflecting · goes to your Study</span><p>${esc(D.P[S.hall][S.pi % D.P[S.hall].length])}</p><label class="lbl" for="tStudy">Your entry</label><textarea id="tStudy" placeholder="A sentence is enough."></textarea><div class="row"><button class="btn ghost" data-act="studysave">Save to my Study</button><button class="link" data-act="nextp">Another prompt</button><span id="flash" class="resting" aria-live="polite"></span></div>${hardRow('study')}</section>
   ${treasureAsk()}
   <section class="panel closing noprint"><span class="lbl">Before you go</span><p class="serif" style="font-size:22px">Close the door gently.</p><p>Take one slow breath. Notice your feet on the floor. Whatever came up in this room can stay here until you come back. ${S.done[id] ? 'Your exhibit is hung and your candle is lit.' : 'You can come back to the exhibit any time.'}</p><div class="row"><button class="btn ghost" data-act="map">Back to the map</button><button class="btn ghost" data-act="study">Write in my Study</button><button class="link" data-act="arrive">How am I doing?</button></div></section>
   <div class="pager">${prev ? `<button class="btn ghost" data-act="lesson:${prev}">Previous: ${esc(D.L[prev].title)}</button>` : '<span></span>'}${next ? `<button class="btn" data-act="lesson:${next}">Next: ${esc(D.L[next].title)}</button>` : '<button class="btn" data-act="opening">Go to Opening Night</button>'}</div>`;
 }
+const HARD = {
+  practice: 'The practice in this lesson feels hard or uncomfortable for me.',
+  exhibit: 'Writing this exhibit is hard for me.',
+  study: 'This reflection prompt is hard for me.',
+  flip: 'The old story on this card hits close to home, and it is hard to read.',
+};
+const hardRow = (k) => `<div class="hardrow"><span class="muted">It is okay to skip, shrink or stop.</span><button class="link" data-act="hard:${k}">This one is hard for me</button></div>`;
 const TRQ = [
   ['What is one thing you did today that took effort, even if nobody saw it?', 'Today I...'],
   ['What is something about you that you can respect, even if you cannot love it yet?', 'I respect that I...'],
@@ -251,7 +258,7 @@ function treasureAsk() {
 function viewStudy() {
   const pr = D.P.flat();
   main.innerHTML = `<div class="title"><span class="kick">The Study · Only you can see this</span><h1>A desk by the window</h1><p class="intro">Write whenever something comes up, in any hall, on any day. No word counts, no deadlines.</p></div>
-  <section class="panel"><span class="lbl">A prompt</span><p class="serif" style="font-size:24px">${esc(pr[S.pi % pr.length])}</p><label class="lbl" for="tStudy">Your entry</label><textarea id="tStudy" placeholder="Start anywhere. A sentence is enough."></textarea><div class="row"><button class="btn" data-act="studysave">Save to my Study</button><button class="link" data-act="nextp">Another prompt</button><span id="flash" class="resting" aria-live="polite"></span></div></section>
+  <section class="panel"><span class="lbl">A prompt</span><p class="serif" style="font-size:24px">${esc(pr[S.pi % pr.length])}</p><label class="lbl" for="tStudy">Your entry</label><textarea id="tStudy" placeholder="Start anywhere. A sentence is enough."></textarea><div class="row"><button class="btn" data-act="studysave">Save to my Study</button><button class="link" data-act="nextp">Another prompt</button><span id="flash" class="resting" aria-live="polite"></span></div>${hardRow('study')}</section>
   <section class="panel"><h2>Your entries</h2>${S.entries.length ? S.entries.map((e, i) => `<article class="entry"><span class="lbl">${esc(e.when)} · ${esc(e.where)}</span><p>${esc(e.text)}</p><button class="link" data-act="delentry:${i}" style="align-self:flex-start;font-size:14px">Remove this entry</button></article>`).join('') : '<p class="muted">Nothing here yet. Your first entry will appear here.</p>'}</section>`;
 }
 function viewTreasury() {
@@ -382,6 +389,7 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'unhang') { S.done[S.lesson] = false; change(); }
   else if (a === 'rest') { S.ex[S.lesson] = Object.assign({}, S.ex[S.lesson], { rest: true, then: $('tThen').value, now: $('tNow').value }); change(); }
   else if (a === 'nextp') { S.pi++; render(); }
+  else if (a.startsWith('hard:')) { const k = a.slice(5); const ac = k.startsWith('act:') && ACT[k.slice(4)]; keeperOpen(ac ? `The "${String(ac.h).replace(/<[^>]*>/g, '')}" activity is hard for me.` : HARD[k] || 'This part is hard for me.'); }
   else if (a === 'trnext') { S.tq = (S.tq || 0) + 1; render(); }
   else if (a === 'trhard') keeperOpen('I find it really hard to name anything I like or love about myself.');
   else if (a === 'studysave') { const v = $('tStudy').value.trim(); if (!v) return; S.entries.unshift({ when: new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }), where: where(), text: v }); change(); flash('Saved to your Study'); }
@@ -620,7 +628,7 @@ function activity(id) {
     body = `<svg class="waves" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C60 10 100 10 150 36S240 60 300 30 400 0 450 30 540 56 600 26V60H0Z" fill="#7A8C6E" opacity=".35"/><path d="M0 48C70 26 120 26 170 46S260 60 320 40 420 20 470 40 550 56 600 40V60H0Z" fill="#6B4570" opacity=".25"/></svg>
     <div class="tide">${a.cols.map((c, k) => `<div><label class="lbl" for="tide${k}">${c}</label><textarea id="tide${k}" data-tide="${k}" placeholder="${['I stop replying to messages', 'A walk, an early night', 'My sister, Lifeline 13 11 14'][k]}">${esc(t[k] || '')}</textarea></div>`).join('')}</div><p class="muted" style="font-size:14px">Saved privately as you type. It goes into your Opening Night download.</p>`;
   }
-  return `<section class="panel activity noprint" aria-labelledby="actH"><span class="lbl">Try it · interactive</span><h2 id="actH">${a.h}</h2><p>${a.p}</p>${body}<span id="aflash" class="resting" aria-live="polite"></span></section>`;
+  return `<section class="panel activity noprint" aria-labelledby="actH"><span class="lbl">Try it · interactive</span><h2 id="actH">${a.h}</h2><p>${a.p}</p>${body}<span id="aflash" class="resting" aria-live="polite"></span>${hardRow('act:' + id)}</section>`;
 }
 let moveTimer = null;
 function actClick(a) {
