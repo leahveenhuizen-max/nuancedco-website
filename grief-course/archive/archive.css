@@ -377,3 +377,5 @@ nav.side .nb.supportnb small{color:#fff;opacity:.9}
 /* v8: gentle "this is hard" path */
 .hardrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:15px}
 .hardrow .link{font-size:15px}
+.hardrow .nudge{flex:1 1 100%;margin:0;color:var(--ink,#2A1F1A)}
+.hardrow .nudge b{color:#6B4570}

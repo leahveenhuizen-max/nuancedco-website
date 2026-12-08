@@ -242,7 +242,14 @@ const HARD = {
   study: 'This reflection prompt is hard for me.',
   flip: 'The old story on this card hits close to home, and it is hard to read.',
 };
-const hardRow = (k) => `<div class="hardrow"><span class="muted">It is okay to skip, shrink or stop.</span><button class="link" data-act="hard:${k}">This one is hard for me</button></div>`;
+const NUDGE = {
+  practice: 'Try just the first step, then decide.',
+  exhibit: 'Write only the first line. The second can wait.',
+  study: 'Write one word, and let that count.',
+  flip: 'Read the kinder truth out loud once, even if you do not believe it yet.',
+  act: 'Add just one, then notice how that feels.',
+};
+const hardRow = (k) => `<div class="hardrow"><p class="nudge"><b>If this feels hard,</b> that often means it matters. ${NUDGE[k.startsWith('act:') ? 'act' : k] || 'Try the smallest version first.'}</p><span class="muted">It is also okay to skip, shrink or stop.</span><button class="link" data-act="hard:${k}">This one is hard for me</button></div>`;
 const TRQ = [
   ['What is one thing you did today that took effort, even if nobody saw it?', 'Today I...'],
   ['What is something about you that you can respect, even if you cannot love it yet?', 'I respect that I...'],
