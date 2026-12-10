@@ -54,7 +54,7 @@ export default {
     key: 'Your masks kept you safe. Grieving their cost is not blaming yourself.',
     more: ['Masking can look like rehearsing conversations, copying other people’s laughs, forcing eye contact, hiding stims, or saying yes when every part of you means no.', 'Each mask did a job. Some still do. The goal is not to throw them all away, but to choose when you wear them.'],
     research: { f: 'In a study of 92 autistic adults, people masked to fit in and connect with others. The costs included exhaustion and threats to their sense of self.', c: 'Hull et al., 2017, Journal of Autism and Developmental Disorders', doi: '10.1007/s10803-017-3166-5' },
-    practice: { h: 'The mask inventory', mins: 3, steps: ['List three masks you wear, like "the agreeable one" or "the joker".', 'Beside each, write where you wear it most.', 'Circle one you might set down, just once, somewhere safe.'] },
+    practice: { h: 'The mask inventory', mins: 3, steps: ['List three masks you wear, like "the agreeable one" or "the joker".', 'Beside each, write where you wear it most.', 'Notice which one feels heaviest. You do not have to set it down. Knowing it is there is the work for now.', 'Only if you feel ready: circle one you would be curious to loosen, even a little, somewhere safe.'] },
     flip: { old: 'I was fake for years.', kind: 'I was protecting myself in a world that did not make room for me.' }
   },
   '2.3': {

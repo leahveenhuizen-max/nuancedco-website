@@ -177,6 +177,7 @@ function side() {
   h += item('Talk with the Keeper', 'your guide', false, 'kopen');
   h += item('The Study', S.entries.length + ' entries', S.view === 'study', 'study');
   h += item('The Treasury', S.treasures.length + ' treasures', S.view === 'treasury', 'treasury');
+  h += item('Glossary', 'what words mean', S.view === 'glossary', 'glossary');
   h += '<div class="grp">The halls</div>';
   D.H.forEach((hl, i) => { h += item(`<span class="muted">${esc(hl.kicker)}</span> · <b>${esc(hl.name)}</b>`, hallDone(hl) + '/' + hl.ids.length, (S.view === 'hall' || S.view === 'lesson') && S.hall === i, 'hall:' + i); });
   h += item('<span class="muted">Finale</span> · <b>Opening Night</b>', '', S.view === 'opening', 'opening');
@@ -208,6 +209,7 @@ function viewHall() {
   const hl = D.H[S.hall];
   main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.module)}</span><h1>${esc(hl.name)}</h1><p class="intro">${esc(hl.intro)}</p></div>
   ${roomCard(S.hall)}
+  <section class="panel preface"><span class="lbl">Before you begin</span><p>This work is not always easy, and it is not meant to be done perfectly. If parts of this hall feel hard, that usually means they matter. You do not have to work them out alone: bring the hard parts to the weekly gathering, or book a 1:1 with Leah to go deeper.</p><div class="row"><button class="btn ghost" data-act="carryg">Bring something to the gathering</button><a class="btn ghost" href="/book?from=archive" target="_blank" rel="noopener">Book a 1:1 with Leah</a></div></section>
   <div class="wall">${hl.ids.map((id) => piece(id, false)).join('')}</div>
   <p class="sample" style="background:color-mix(in srgb,var(--parch) 85%,transparent);border-radius:10px;padding:8px 12px;align-self:flex-start">Choose a frame to begin its lesson. A candle lights for each exhibit you hang.</p>`;
 }
@@ -218,6 +220,7 @@ function viewLesson() {
   const canSpeak = 'speechSynthesis' in window;
   main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.name)} · Lesson ${id}</span><h1>${esc(L.title)}</h1><p class="meta">Lesson ${idx + 1} of ${ids.length} · about 15 minutes · <button class="link" data-act="hall:${S.hall}">back to ${esc(hl.name)}</button> · <button class="link" data-act="map">map</button></p><div class="dots" aria-hidden="true">${hl.ids.map((x) => `<i class="${x === id ? 'on' : S.done[x] ? 'done' : ''}"></i>`).join('')}</div></div>
   ${L.key ? `<section class="keycard" style="--hc:${HX[S.hall].c}"><span class="lbl">The key idea</span><p>${esc(L.key)}</p></section>` : ''}
+  ${readyPanel(id)}
   <section class="panel">${canSpeak ? `<div class="listen noprint"><button class="btn ghost" data-act="speak">Read this lesson aloud</button><button class="btn ghost" data-act="hush">Stop</button>${voiceControls()}<span class="muted" style="font-size:13px;flex-basis:100%">Voices come from your device. On iPhone or Mac, nicer voices can be downloaded in Settings, Accessibility, Spoken Content.</span></div>` : ''}<div class="prose" id="prose">${bodyHtml(L.body)}${L.more ? `<h3 class="deeper">Going a little deeper</h3>${L.more.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}</div></section>
   ${L.flip ? `<section class="panel flipwrap noprint"><span class="lbl">Old story, kinder truth · tap the card</span><button class="flip" data-act="flip" aria-pressed="false"><span class="face front"><small>The old story</small><b class="serif">"${esc(L.flip.old)}"</b><em>Tap to turn it over</em></span><span class="face back"><small>A kinder truth</small><b class="serif">${esc(L.flip.kind)}</b></span></button>${hardRow('flip')}</section>` : ''}
   ${L.research ? `<section class="panel research"><span class="lbl">What the research says</span><p>${esc(L.research.f)}</p><p class="cite">${esc(L.research.c)} · <a href="https://doi.org/${esc(L.research.doi)}" target="_blank" rel="noopener">read the study</a></p></section>` : ''}
@@ -242,6 +245,53 @@ const HARD = {
   study: 'This reflection prompt is hard for me.',
   flip: 'The old story on this card hits close to home, and it is hard to read.',
 };
+const GLOSS = {"Masking": {"alt": ["masking", "masked", "masks", "mask"], "d": "Hiding or changing your natural ways of being so you fit in or stay safe. It often starts in childhood and becomes so automatic that many people do not know they are doing it.", "looks": ["At work: copying how colleagues talk and laugh, and holding back what you really think in meetings.", "At home: being the easy-going one, then crashing once the door closes.", "Inside your head: a constant monitor asking, am I too much? Did that sound normal?"]}, "Camouflaging": {"alt": ["camouflaging", "camouflage"], "d": "A research word for the whole set of strategies people use to hide or blend in, including masking and compensating.", "looks": ["At work: watching others closely before you act, so you can do what they do.", "At home: keeping your interests to yourself because they once got you teased.", "Inside your head: running a quiet background program of rules about how to seem fine."]}, "Compensating": {"alt": ["compensating", "compensation", "compensate"], "d": "Using effort, scripts or workarounds to cover differences, such as learning social rules by study rather than instinct. It can look like coping, but it costs energy.", "looks": ["At work: writing scripts for phone calls or rehearsing small talk before a meeting.", "At home: setting six alarms and lists everywhere so nothing slips.", "Inside your head: working out social moments like a maths problem, step by step."]}, "Unmasking": {"alt": ["unmasking", "unmask", "set the mask down"], "d": "Slowly and safely letting more of your natural self show. It is not a switch or a test of courage. It happens in small steps, in places and with people who feel safe.", "looks": ["At work: wearing headphones in the open office, or saying you think better in writing.", "At home: stimming freely or saying no to plans without a long reason.", "Inside your head: noticing the urge to perform, and choosing, just once, not to."]}, "Autistic burnout": {"alt": ["autistic burnout", "burnout", "burnt out", "burned out"], "d": "Deep exhaustion that builds when demands, masking and sensory load go beyond what you can sustain for a long time. Skills can fade for a while. It is different from everyday tiredness and needs real rest, not more effort.", "looks": ["At work: tasks that were easy become impossible, and sick days stack up.", "At home: no energy to cook, shower or reply to messages.", "Inside your head: fog, flatness, and wondering where the capable version of you went."]}, "Shutdown": {"alt": ["shutdown", "shutdowns", "shut down"], "d": "A response to overload where your system goes quiet. Speaking, moving or deciding can become very hard. It is protective, not rude or sulky.", "looks": ["At work: going silent in a busy meeting and losing the words to answer.", "At home: needing to lie in a dark room and not talk.", "Inside your head: blankness, like the lights dimmed and nobody is answering the door."]}, "Meltdown": {"alt": ["meltdown", "meltdowns"], "d": "An intense, involuntary response when overload becomes too much. It is not a tantrum and not a choice. It is a nervous system at its limit.", "looks": ["At work: tears or anger that seem to come from nowhere after a long day of noise.", "At home: snapping, shouting or crying over something that would normally be small.", "Inside your head: everything is too loud and too close, and you cannot think your way out."]}, "Stimming": {"alt": ["stimming", "stims", "stim"], "d": "Repetitive movements, sounds or sensations that help regulate, focus or express feeling. Stimming is natural and helpful. Many people learned to hide it.", "looks": ["At work: jiggling a leg under the desk or clicking a pen to stay focused.", "At home: rocking, humming or rewatching the same show to settle.", "Inside your head: feeling calmer when your hands are busy, and edgy when you hold still."]}, "Rejection sensitivity": {"alt": ["rejection sensitivity", "rejection sensitive", "rsd"], "d": "Strong emotional pain in response to criticism or perceived rejection, often described by people with ADHD. It makes sense after years of being corrected. It is a lived-experience term rather than a formal diagnosis.", "looks": ["At work: a short email from your manager ruining your whole day.", "At home: replaying a friend's late reply and deciding they must be upset with you.", "Inside your head: a sharp drop in your stomach, then a story that you are not wanted."]}, "Executive function": {"alt": ["executive function", "executive dysfunction", "executive functioning"], "d": "The brain skills that help you plan, start, switch, remember and finish tasks. When they work differently, it is about wiring, not willpower or laziness.", "looks": ["At work: knowing exactly what to do but being unable to start it.", "At home: the washing sits in the machine for two days.", "Inside your head: wanting to move, but feeling stuck behind a glass wall."]}, "Demand avoidance": {"alt": ["demand avoidance", "pathological demand avoidance", "pda"], "d": "A strong, automatic resistance to demands, even ones you want to do, often linked to a need for autonomy and safety. Some people describe it as a persistent drive for autonomy.", "looks": ["At work: a task becomes impossible the moment someone asks for it by Friday.", "At home: you wanted to cook dinner until someone asked what is for dinner.", "Inside your head: a wave of panic or refusal the instant something feels like an order."]}, "Alexithymia": {"alt": ["alexithymia"], "d": "Difficulty noticing, naming or describing your own emotions. It is common for autistic people. Feelings are there, but finding the words takes longer.", "looks": ["At work: someone asks how you feel about a change, and you genuinely do not know yet.", "At home: realising days later that you were upset about something.", "Inside your head: a vague sense of 'bad' or 'off' without a clear label."]}, "Interoception": {"alt": ["interoception", "interoceptive"], "d": "The sense of what is happening inside your body, like hunger, thirst, temperature, needing the toilet or rising emotion. It can be louder or quieter for neurodivergent people.", "looks": ["At work: realising at 3pm that you have not eaten or had water.", "At home: not noticing you are cold until you are shivering.", "Inside your head: feelings showing up as body signals you only recognise later."]}, "Monotropism": {"alt": ["monotropism", "monotropic"], "d": "A theory that autistic attention tends to flow deeply into a few things at a time rather than spreading across many. It explains deep focus, and why switching tasks can be so hard.", "looks": ["At work: hours of brilliant focus on one problem, and missing the meeting reminder.", "At home: being pulled out of a special interest feels physically jarring.", "Inside your head: a tunnel of attention that is rich inside and hard to leave."]}, "Double empathy": {"alt": ["double empathy", "double empathy problem"], "d": "The idea that misunderstandings between autistic and non-autistic people go both ways. It is a mismatch in communication styles, not a failure on one side.", "looks": ["At work: your direct email reads as blunt to others, while their hints feel unclear to you.", "At home: conversations with other neurodivergent people feel easy and natural.", "Inside your head: realising you were never bad at people, just speaking a different dialect."]}, "Spoon theory": {"alt": ["spoon theory", "spoons"], "d": "A way of describing limited daily energy, where each task costs a number of 'spoons'. When they run out, they run out, and borrowing from tomorrow has a cost.", "looks": ["At work: a long meeting uses most of your spoons before lunch.", "At home: choosing between a shower and cooking dinner, because you cannot do both.", "Inside your head: counting what is left before saying yes to anything."]}, "Late-diagnosis grief": {"alt": ["late-diagnosis grief", "late diagnosis grief"], "d": "The mix of relief, sadness, anger and loss that can follow a diagnosis in adulthood. You may grieve the support you never had and the years spent masking. Grief and relief can sit side by side.", "looks": ["At work: wondering what your career might have looked like with the right support.", "At home: looking at childhood photos and feeling sad for the kid who struggled alone.", "Inside your head: swinging between 'it all makes sense now' and 'why did nobody notice?'"]}};
+const LOOKS = ['At work', 'At home', 'Inside your head'];
+function glossCard(t) {
+  const e = GLOSS[t]; if (!e) return;
+  let d = $('glDlg'); if (!d) { d = document.createElement('dialog'); d.id = 'glDlg'; d.className = 'gldlg'; document.body.appendChild(d); d.addEventListener('click', (ev) => { if (ev.target === d) d.close(); }); }
+  d.innerHTML = `<span class="lbl">What does this mean?</span><h2 class="serif">${esc(t)}</h2><p>${esc(e.d)}</p><span class="lbl">How it might look</span><ul class="looks">${e.looks.map((x) => { const i = x.indexOf(': '); return `<li><b>${esc(x.slice(0, i))}</b>${esc(x.slice(i + 1))}</li>`; }).join('')}</ul><p class="muted" style="font-size:15px">Not every description will fit you. Take what is useful and leave the rest.</p><div class="row"><button class="btn ghost" data-act="glossary">See the full glossary</button><button class="link" data-act="glk:${esc(t)}">Talk it through with the Keeper</button><button class="link" data-act="glclose">Close</button></div>`;
+  d.showModal();
+}
+function glossLink(root) {
+  if (!root) return;
+  const done = new Set();
+  const pats = Object.entries(GLOSS).flatMap(([t, e]) => [...new Set([t.toLowerCase(), ...e.alt])].map((w) => [t, w])).sort((a, b) => b[1].length - a[1].length);
+  const re = new RegExp('\\b(' + pats.map(([, w]) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'i');
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement.closest('button,a,input,textarea,label,.gl') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+  nodes.forEach((n) => {
+    let node = n, guard = 0;
+    while (node && guard++ < 6) {
+      const m = node.nodeValue.match(re); if (!m) break;
+      const hit = pats.find(([, w]) => w === m[1].toLowerCase()); const t = hit && hit[0];
+      if (!t || done.has(t)) { const rest = node.splitText(m.index + m[1].length); node = rest; continue; }
+      done.add(t);
+      const after = node.splitText(m.index); const rest = after.splitText(m[1].length);
+      const b = document.createElement('button'); b.className = 'gl'; b.dataset.act = 'gl:' + t; b.title = 'What does this mean?'; b.textContent = after.nodeValue; after.replaceWith(b); node = rest;
+    }
+  });
+}
+function viewGlossary() {
+  const q = (S.glq || '').toLowerCase();
+  const list = Object.keys(GLOSS).sort().filter((t) => !q || t.toLowerCase().includes(q) || GLOSS[t].d.toLowerCase().includes(q));
+  main.innerHTML = `<div class="title"><span class="kick">The reading room</span><h1>Glossary</h1><p class="intro">Plain-language meanings for words you will meet in the archive, with three ways each might show up. Not every description will fit you. Take what is useful.</p></div>
+  <section class="panel noprint"><label class="lbl" for="glq">Find a word</label><input type="search" id="glq" value="${esc(S.glq || '')}" placeholder="masking, burnout, spoons..."></section>
+  <div class="glist">${list.map((t) => `<article class="panel glentry" id="g-${t.replace(/\W+/g, '-')}"><h2 class="serif">${esc(t)}</h2><p>${esc(GLOSS[t].d)}</p><ul class="looks">${GLOSS[t].looks.map((x) => { const i = x.indexOf(': '); return `<li><b>${esc(x.slice(0, i))}</b>${esc(x.slice(i + 1))}</li>`; }).join('')}</ul><button class="link" data-act="glk:${esc(t)}">Talk this through with the Keeper</button></article>`).join('') || '<p class="panel muted">No words match that yet. Try another, or ask the Keeper.</p>'}</div>`;
+}
+const READY = {
+  '2.2': { q: 'Where are you with masking right now?', opts: [
+    ['unsure', 'I am not sure if I mask', 'That is a very normal place to start. Masking often became automatic so long ago that it feels like simply being you. Start with Spotting the mask below, and leave the inventory for another day if you like.'],
+    ['stuck', 'I know I mask, but I cannot stop', 'That makes sense. A mask that is hard to put down has usually worked hard to protect you. Try the inventory and stop at noticing. There is nothing to set down today.'],
+    ['ready', 'I am ready to experiment', 'Go gently. Try the inventory, and if it feels safe, loosen one mask a little, somewhere low-stakes. Notice what happens in your body, and come back to your kit if it gets loud.'] ] },
+};
+function readyPanel(id) {
+  const r = READY[id]; if (!r) return '';
+  const pick = (S.ready || {})[id];
+  const o = r.opts.find((x) => x[0] === pick);
+  return `<section class="panel readyp noprint"><span class="lbl">Choose your way in</span><h2>${esc(r.q)}</h2><div class="chips">${r.opts.map(([k, l]) => `<button class="chip" aria-pressed="${pick === k}" data-act="ready:${k}">${esc(l)}</button>`).join('')}</div>${o ? `<p class="readynote">${esc(o[2])}</p>` : '<p class="muted">There is no right answer. You can change it any time.</p>'}</section>`;
+}
+const deeperRow = () => `<p class="deeperrow">Want to go deeper? <button class="link" data-act="carryg">Bring it to the weekly gathering</button> or <a class="link" href="/book?from=archive" target="_blank" rel="noopener">book a 1:1 with Leah</a>. <button class="link" data-act="glossary">What do these words mean?</button></p>`;
 const NUDGE = {
   practice: 'Try just the first step, then decide.',
   exhibit: 'Write only the first line. The second can wait.',
@@ -249,7 +299,7 @@ const NUDGE = {
   flip: 'Read the kinder truth out loud once, even if you do not believe it yet.',
   act: 'Add just one, then notice how that feels.',
 };
-const hardRow = (k) => `<div class="hardrow"><p class="nudge"><b>If this feels hard,</b> that often means it matters. ${NUDGE[k.startsWith('act:') ? 'act' : k] || 'Try the smallest version first.'}</p><span class="muted">It is also okay to skip, shrink or stop.</span><button class="link" data-act="hard:${k}">This one is hard for me</button></div>`;
+const hardRow = (k) => `<div class="hardrow"><p class="nudge"><b>If this feels hard,</b> that often means it matters. ${NUDGE[k.startsWith('act:') ? 'act' : k] || 'Try the smallest version first.'}</p><span class="muted">It is also okay to skip, shrink or stop.</span><button class="link" data-act="hard:${k}">This one is hard for me</button>${deeperRow()}</div>`;
 const TRQ = [
   ['What is one thing you did today that took effort, even if nobody saw it?', 'Today I...'],
   ['What is something about you that you can respect, even if you cannot love it yet?', 'I respect that I...'],
@@ -306,7 +356,8 @@ function render(focus) {
   document.documentElement.style.setProperty('--fs', S.fs);
   setRoom();
   side();
-  ({ gathering: viewGathering, arrive: viewArrive, map: viewMap, welcome: viewWelcome, hall: viewHall, lesson: viewLesson, study: viewStudy, treasury: viewTreasury, opening: viewOpening, meet: viewMeet, settings: viewSettings })[S.view]();
+  ({ gathering: viewGathering, arrive: viewArrive, map: viewMap, welcome: viewWelcome, hall: viewHall, lesson: viewLesson, study: viewStudy, treasury: viewTreasury, glossary: viewGlossary, opening: viewOpening, meet: viewMeet, settings: viewSettings })[S.view]();
+  if (S.view === 'lesson') { glossLink($('prose')); glossLink(document.querySelector('.keycard')); }
   if (focus) { main.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) {} }
 }
 function change(focus) { render(focus); queueSave(); }
@@ -376,6 +427,7 @@ document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b || !S) return;
   const a = b.dataset.act;
   if (S.view === 'lesson' && ACT[S.lesson] && actClick(a)) return;
+  if (a === 'glossary') { const d = $('glDlg'); if (d && d.open) d.close(); }
   if (a === 'cclose') { closeCeremony(); return; }
   if (a === 'cmap') { closeCeremony('map'); return; }
   if (a === 'lights') { raiseLights(); return; }
@@ -391,12 +443,17 @@ document.addEventListener('click', async (ev) => {
   if (a === 'welcomed') { const kc = $('kConsent'); if (kc) S.keeperOk = kc.checked; S.welcomed = true; S.view = 'map'; change(true); if (!S.toured) setTimeout(() => tour(0), 500); return; }
   if (a.startsWith('hall:')) { S.view = 'hall'; S.hall = +a.slice(5); change(true); }
   else if (a.startsWith('lesson:')) { if ($('kConsent')) S.keeperOk = $('kConsent').checked; S.welcomed = true; S.lesson = a.slice(7); S.hall = hallOf(S.lesson); S.view = 'lesson'; S.last = S.lesson; S.pi = 0; try { speechSynthesis.cancel(); } catch (e) {} change(true); }
-  else if (['map', 'welcome', 'study', 'treasury', 'opening', 'meet', 'settings'].includes(a)) { S.view = a; change(true); }
+  else if (['map', 'welcome', 'study', 'treasury', 'opening', 'meet', 'settings', 'glossary'].includes(a)) { S.view = a; change(true); }
   else if (a === 'hang') { const L = D.L[S.lesson]; S.ex[S.lesson] = { then: $('tThen').value.trim() || L.exhibit.then, now: $('tNow').value.trim() || L.exhibit.now }; S.done[S.lesson] = true; justHung = S.lesson; change(); ceremonyHang(S.lesson); }
   else if (a === 'unhang') { S.done[S.lesson] = false; change(); }
   else if (a === 'rest') { S.ex[S.lesson] = Object.assign({}, S.ex[S.lesson], { rest: true, then: $('tThen').value, now: $('tNow').value }); change(); }
   else if (a === 'nextp') { S.pi++; render(); }
   else if (a.startsWith('hard:')) { const k = a.slice(5); const ac = k.startsWith('act:') && ACT[k.slice(4)]; keeperOpen(ac ? `The "${String(ac.h).replace(/<[^>]*>/g, '')}" activity is hard for me.` : HARD[k] || 'This part is hard for me.'); }
+  else if (a.startsWith('gl:')) glossCard(a.slice(3));
+  else if (a === 'glclose') { const d = $('glDlg'); if (d) d.close(); }
+  else if (a.startsWith('glk:')) { const d = $('glDlg'); if (d && d.open) d.close(); keeperOpen(`Can you help me understand what "${a.slice(4)}" means for me?`); }
+  else if (a === 'carryg') keeperOpen('I would like to bring something to the weekly gathering.');
+  else if (a.startsWith('ready:')) { S.ready = S.ready || {}; S.ready[S.lesson] = a.slice(6); change(); }
   else if (a === 'trnext') { S.tq = (S.tq || 0) + 1; render(); }
   else if (a === 'trhard') keeperOpen('I find it really hard to name anything I like or love about myself.');
   else if (a === 'studysave') { const v = $('tStudy').value.trim(); if (!v) return; S.entries.unshift({ when: new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }), where: where(), text: v }); change(); flash('Saved to your Study'); }
@@ -592,6 +649,7 @@ const ACT = {
   '0.3': { type: 'stars', h: 'Draw your constellation', p: 'Add the people, pets, places and services that walk with you. Each one becomes a star. One is enough to start.' },
   '1.3': { type: 'weather', h: 'Your weather report', p: 'When grief first showed up, what was the weather in each part of you?', rows: ['Body', 'Energy', 'Mood'], opts: ['Clear', 'Cloudy', 'Foggy', 'Drizzle', 'Storm', 'Heatwave'] },
   '2.1': { type: 'tags', h: 'The lost property office', p: 'Write each loss on a tag and hang it on the rail. One is enough. You can tag something you kept, too.' },
+  '2.2': { type: 'spot', h: 'Spotting the mask', p: 'You do not need to know if you mask to start. Tap any clue that sounds familiar, then note where or with whom it happens. This is noticing, not fixing.', opts: ['I feel wiped out after socialising, even when it went well', 'I rehearse conversations before or after', 'I laugh when something is not funny to me', 'I copy how other people talk or move', 'I hold back stimming or fidgeting', 'I force eye contact', 'I feel like a different person at work', 'I hide my interests so I do not seem odd', 'I say yes when I mean no', 'I need to be alone to recover afterwards'] },
   '3.3': { type: 'letter', h: 'The unsent letter', p: 'Write it all. Nobody will read it, not even the archive’s curator. When you are done, seal it, then move your body for five minutes.' },
   '4.1': { type: 'sort', h: 'Brain, mask or shame?', p: 'Sort each old label. There are no right answers, and some belong in more than one place.', cards: ['I lose track of time', 'I rehearse conversations', 'I’m lazy', 'I go quiet in loud rooms', 'I copy how other people laugh', 'I’m too much', 'I forget appointments', 'I hide my stims', 'I’m difficult'] },
   '5.1': { type: 'tide', h: 'Your tide chart', p: 'Fill it in now, while the water is calm, so it is ready when a wave comes.', cols: ['Signs a wave is coming', 'What helps', 'Who I can contact'] },
@@ -616,6 +674,12 @@ function activity(id) {
         : `<div class="rail">${items.map((x, i) => `<div class="tag ${x.k === 'kept' ? 'kept' : ''}"><span class="lbl">${x.k === 'kept' ? 'Kept' : 'Lost'}</span><span>${esc(x.t)}</span><button class="link" data-act="itemdel:${i}" aria-label="Remove ${esc(x.t)}">remove</button></div>`).join('') || '<p class="muted">The rail is empty for now.</p>'}</div>`;
     body = `${vis}<div class="row"><input type="text" id="aIn" placeholder="${a.type === 'stars' ? 'A name, a pet, a place, a service' : a.type === 'guest' ? 'Who is invited?' : 'What was lost?'}" style="flex:1 1 220px"><button class="btn ghost" data-act="itemadd:lost">${a.type === 'tags' ? 'Hang a lost tag' : a.type === 'stars' ? 'Add a star' : 'Sign them in'}</button>${a.type === 'tags' ? '<button class="btn ghost" data-act="itemadd:kept">Tag something I kept</button>' : ''}</div>
     ${a.type === 'stars' && items.length ? '<div class="row">' + items.map((x, i) => `<button class="link" data-act="itemdel:${i}">Remove ${esc(x.t)}</button>`).join('') + '</div>' : ''}`;
+  } else if (a.type === 'spot') {
+    const picked = st.picked || [], items = st.items || [];
+    body = `<div class="chips">${a.opts.map((o, i) => `<button class="chip" aria-pressed="${picked.includes(i)}" data-act="kit:${i}">${esc(o)}</button>`).join('')}</div>
+    <div class="row"><input type="text" id="aIn" placeholder="Where or with whom? e.g. team meetings, family dinners" style="flex:1 1 220px"><button class="btn ghost" data-act="itemadd:where">Add a place</button></div>
+    ${items.length ? `<div class="chips">${items.map((x, i) => `<button class="chip" aria-pressed="true" data-act="itemdel:${i}" aria-label="Remove ${esc(x.t)}">${esc(x.t)} ×</button>`).join('')}</div>` : ''}
+    <div class="spotsum"><b>Your mask weather:</b> ${picked.length ? `${picked.length} clue${picked.length === 1 ? '' : 's'} noticed${items.length ? `, showing up most in ${items.map((x) => esc(x.t)).join(', ')}` : ''}. Each clue is a sign of how hard you have worked to get by, not a flaw.` : 'nothing noticed yet, and that is fine. Come back after a busy day and see what fits.'}</div>`;
   } else if (a.type === 'weather') {
     const w = st.w || {};
     const icon = { Clear: '☀️', Cloudy: '☁️', Foggy: '🌫️', Drizzle: '🌦️', Storm: '⛈️', Heatwave: '🔥' };
@@ -657,6 +721,7 @@ function actText() {
   const out = [];
   Object.entries(S.act || {}).forEach(([id, st]) => {
     const a = ACT[id]; if (!a || !st) return;
+    if (a.type === 'spot' && ((st.picked || []).length || (st.items || []).length)) out.push(`${a.h}: ${(st.picked || []).map((i) => a.opts[i]).join('; ')}${(st.items || []).length ? '\nWhere: ' + st.items.map((x) => x.t).join('; ') : ''}`);
     if (a.type === 'kit') out.push(`${a.h}: ${[...(st.picked || []).map((i) => a.opts[i]), ...(st.own || [])].join('; ')}`);
     if (['stars', 'guest', 'tags'].includes(a.type) && st.items && st.items.length) out.push(`${a.h}: ${st.items.map((x) => (a.type === 'tags' ? x.k + ': ' : '') + x.t).join('; ')}`);
     if (a.type === 'tide' && st.t) out.push(`${a.h}\n${a.cols.map((c, k) => `${c}: ${st.t[k] || ''}`).join('\n')}`);
@@ -665,6 +730,7 @@ function actText() {
 }
 document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('g[role=button]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 document.addEventListener('input', (ev) => {
+  if (S && S.view === 'glossary' && ev.target.id === 'glq') { S.glq = ev.target.value; const pos = ev.target.selectionStart; viewGlossary(); const q = $('glq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} return; }
   if (!S || S.view !== 'lesson') return;
   if (ev.target.id === 'aLetter') { A(S.lesson).text = ev.target.value; queueSave(); }
   if (ev.target.dataset && ev.target.dataset.tide !== undefined) { const st = A(S.lesson); st.t = st.t || {}; st.t[ev.target.dataset.tide] = ev.target.value; queueSave(); }
