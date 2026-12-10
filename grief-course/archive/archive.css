@@ -405,3 +405,10 @@ nav.side .nb.supportnb small{color:#fff;opacity:.9}
 .waiting ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px}
 .waiting li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;background:#EDE6D8;border-radius:8px;padding:8px 12px}
 .retpanel{border-left:5px solid #7A8C6E}
+/* v11: leaving check-in and grounding */
+.closing .leaveh{font-size:18px;margin:10px 0 2px}
+.leavenote{background:#EDE6D8;border-left:4px solid #9668A4;border-radius:8px;padding:10px 14px;margin:6px 0}
+.ground{background:#F6F1E9;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+.ground ol{margin:6px 0 6px 20px;padding:0}
+.fromkit{font-size:15px;margin:4px 0}
+.selfcare{border-top:1px dashed var(--line);padding-top:10px;margin-top:8px}
