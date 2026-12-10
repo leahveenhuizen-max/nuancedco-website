@@ -209,7 +209,7 @@ function viewHall() {
   const hl = D.H[S.hall];
   main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.module)}</span><h1>${esc(hl.name)}</h1><p class="intro">${esc(hl.intro)}</p></div>
   ${roomCard(S.hall)}
-  <section class="panel preface"><span class="lbl">Before you begin</span><p>This work is not always easy, and it is not meant to be done perfectly. If parts of this hall feel hard, that usually means they matter. You do not have to work them out alone: bring the hard parts to the weekly gathering, or book a 1:1 with Leah to go deeper.</p><div class="row"><button class="btn ghost" data-act="carryg">Bring something to the gathering</button><a class="btn ghost" href="/book?from=archive" target="_blank" rel="noopener">Book a 1:1 with Leah</a></div></section>
+  <section class="panel preface"><span class="lbl">Before you begin</span><p>This work is not always easy, and it is not meant to be done perfectly. If parts of this hall feel hard, that usually means they matter. You do not have to work them out alone. The Keeper can help you talk through what is making it hard, any time. If you would rather talk with a real person, the weekly gathering and 1:1s with Leah are there too.</p><div class="row"><button class="btn ghost" data-act="kopen">Talk it through with the Keeper</button><span class="muted" style="font-size:15px">or with a person: <button class="link" data-act="carryg">the weekly gathering</button> · <a class="link" href="/book?from=archive" target="_blank" rel="noopener">a 1:1 with Leah</a></span></div></section>
   <div class="wall">${hl.ids.map((id) => piece(id, false)).join('')}</div>
   <p class="sample" style="background:color-mix(in srgb,var(--parch) 85%,transparent);border-radius:10px;padding:8px 12px;align-self:flex-start">Choose a frame to begin its lesson. A candle lights for each exhibit you hang.</p>`;
 }
@@ -299,7 +299,7 @@ const NUDGE = {
   flip: 'Read the kinder truth out loud once, even if you do not believe it yet.',
   act: 'Add just one, then notice how that feels.',
 };
-const hardRow = (k) => `<div class="hardrow"><p class="nudge"><b>If this feels hard,</b> that often means it matters. ${NUDGE[k.startsWith('act:') ? 'act' : k] || 'Try the smallest version first.'}</p><span class="muted">It is also okay to skip, shrink or stop.</span><button class="link" data-act="hard:${k}">This one is hard for me</button>${deeperRow()}</div>`;
+const hardRow = (k) => `<div class="hardrow"><p class="nudge"><b>If this feels hard,</b> that often means it matters. ${NUDGE[k.startsWith('act:') ? 'act' : k] || 'Try the smallest version first.'}</p><span class="muted">It is also okay to skip, shrink or stop.</span><button class="link" data-act="hard:${k}">This one is hard for me</button><button class="link" data-act="glossary">What do these words mean?</button></div>`;
 const TRQ = [
   ['What is one thing you did today that took effort, even if nobody saw it?', 'Today I...'],
   ['What is something about you that you can respect, even if you cannot love it yet?', 'I respect that I...'],
@@ -846,6 +846,7 @@ function keeperDraw() {
   <div class="kbody" id="kLog" aria-live="polite">${msgs}${keeperBusy ? '<div class="km k typing"><p><i></i><i></i><i></i> <span class="sr">The Keeper is thinking</span></p></div>' : ''}</div>
   <div class="kchips">${['Just listen', 'Ask me something', 'Where next?', 'For the circle'].map((c) => `<button class="chip" data-act="kchip:${c}">${c}</button>`).join('')}</div>
   <form class="kform" id="kForm"><label class="sr" for="kIn">Message the Keeper</label><textarea id="kIn" rows="2" placeholder="Type here. Enter to send, Shift+Enter for a new line."></textarea><button class="btn" type="submit" ${keeperBusy ? 'disabled' : ''}>Send</button></form>
+  ${K.filter((m) => m.role === 'user').length >= 2 ? `<div class="kreal">Prefer real talk? <button class="link" data-act="carryg">Bring it to the weekly gathering</button> · <a class="link" href="/book?from=archive" target="_blank" rel="noopener">Book a 1:1 with Leah</a></div>` : ''}
   <div class="kfoot">Need a person now? <button class="link" data-act="helpme">Support lines</button> · <button class="link" data-act="kclear">Clear this chat</button></div>`;
   const log = $('kLog'); log.scrollTop = log.scrollHeight;
   $('kForm').onsubmit = (e) => { e.preventDefault(); keeperSend($('kIn').value); };
