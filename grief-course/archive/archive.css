@@ -398,3 +398,10 @@ nav.side .nb.supportnb small{color:#fff;opacity:.9}
 .spotsum{background:#EDE6D8;border-radius:10px;padding:10px 14px;margin-top:10px}
 .preface{border-left:5px solid #C07A8A}
 .kreal{font-size:14px;padding:8px 14px;background:#EDE6D8;border-top:1px solid var(--line)}
+/* v10: smaller steps and the waiting room */
+.hardrow .btn.sm{padding:6px 14px;font-size:15px;min-height:0}
+.hardrow .smaller{flex:1 1 100%;margin:0;background:#EDE6D8;border-left:4px solid #7A8C6E;border-radius:8px;padding:8px 12px}
+.hardrow .wsaved{font-size:15px;color:#4A3830}
+.waiting ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px}
+.waiting li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;background:#EDE6D8;border-radius:8px;padding:8px 12px}
+.retpanel{border-left:5px solid #7A8C6E}

@@ -299,7 +299,21 @@ const NUDGE = {
   flip: 'Read the kinder truth out loud once, even if you do not believe it yet.',
   act: 'Add just one, then notice how that feels.',
 };
-const hardRow = (k) => `<div class="hardrow"><p class="nudge"><b>If this feels hard,</b> that often means it matters. ${NUDGE[k.startsWith('act:') ? 'act' : k] || 'Try the smallest version first.'}</p><span class="muted">It is also okay to skip, shrink or stop.</span><button class="link" data-act="hard:${k}">This one is hard for me</button><button class="link" data-act="glossary">What do these words mean?</button></div>`;
+const wKey = (k) => S.lesson + '|' + k;
+const isWaiting = (k) => (S.waiting || []).some((w) => w.key === wKey(k));
+const hardLabel = (k) => { const L = D.L[S.lesson]; if (k.startsWith('act:')) return (ACT[k.slice(4)] || {}).h || 'An activity'; return ({ practice: L.practice && L.practice.h, exhibit: L.exhibit && L.exhibit.name, study: 'A reflection prompt', flip: 'The old story card' })[k] || 'An activity'; };
+const hardRow = (k) => { const open = (S.smaller || {})[wKey(k)]; const tip = NUDGE[k.startsWith('act:') ? 'act' : k] || 'Try the very first part only.'; return `<div class="hardrow"><p class="nudge"><b>If this feels hard,</b> that often means it matters.</p>${open ? `<p class="smaller"><b>A smaller step:</b> ${esc(tip)}</p>` : ''}<button class="btn ghost sm" data-act="smaller:${k}" aria-expanded="${!!open}">Take a smaller step</button>${isWaiting(k) ? `<span class="wsaved">Saved for later ✓ <button class="link" data-act="unwait:${k}">undo</button></span>` : `<button class="link" data-act="wait:${k}">Not yet, save it for later</button>`}<button class="link" data-act="hard:${k}">This one is hard for me</button><button class="link" data-act="glossary">What do these words mean?</button></div>`; };
+function waitingPanel() {
+  const w = S.waiting || []; if (!w.length) return '';
+  return `<section class="panel waiting noprint"><span class="lbl">The waiting room · ${w.length} waiting for you</span><p class="muted" style="font-size:15px">Things you saved for later. No rush. When you are ready, take a smaller step with one.</p><ul>${w.map((x, i) => `<li><span><b>${esc(x.label)}</b> <span class="muted">· Lesson ${esc(x.lesson)}</span></span><span><button class="link" data-act="lesson:${esc(x.lesson)}">Go there</button> · <button class="link" data-act="wdone:${i}">Done</button></span></li>`).join('')}</ul></section>`;
+}
+function returnPanel() {
+  const w = S.waiting || [], today = new Date().toDateString();
+  if (!w.length || S.retDate === today) return '';
+  const old = w.filter((x) => Date.now() - (x.at || 0) > 36e5 * 20).sort((a, b) => (a.at || 0) - (b.at || 0))[0];
+  if (!old) return '';
+  return `<section class="checkin retpanel" aria-label="Something waiting"><div><b class="serif">Last time, "${esc(old.label)}" felt like a lot.</b><span class="muted">Would you like to take just a smaller step with it today?</span></div><div class="row"><button class="chip" data-act="lesson:${esc(old.lesson)}">Take me there</button><button class="chip" data-act="retno">Not today</button></div></section>`;
+}
 const TRQ = [
   ['What is one thing you did today that took effort, even if nobody saw it?', 'Today I...'],
   ['What is something about you that you can respect, even if you cannot love it yet?', 'I respect that I...'],
@@ -444,9 +458,9 @@ document.addEventListener('click', async (ev) => {
   if (a.startsWith('hall:')) { S.view = 'hall'; S.hall = +a.slice(5); change(true); }
   else if (a.startsWith('lesson:')) { if ($('kConsent')) S.keeperOk = $('kConsent').checked; S.welcomed = true; S.lesson = a.slice(7); S.hall = hallOf(S.lesson); S.view = 'lesson'; S.last = S.lesson; S.pi = 0; try { speechSynthesis.cancel(); } catch (e) {} change(true); }
   else if (['map', 'welcome', 'study', 'treasury', 'opening', 'meet', 'settings', 'glossary'].includes(a)) { S.view = a; change(true); }
-  else if (a === 'hang') { const L = D.L[S.lesson]; S.ex[S.lesson] = { then: $('tThen').value.trim() || L.exhibit.then, now: $('tNow').value.trim() || L.exhibit.now }; S.done[S.lesson] = true; justHung = S.lesson; change(); ceremonyHang(S.lesson); }
+  else if (a === 'hang') { const L = D.L[S.lesson]; S.ex[S.lesson] = { then: $('tThen').value.trim() || L.exhibit.then, now: $('tNow').value.trim() || L.exhibit.now }; S.done[S.lesson] = true; S.waiting = (S.waiting || []).filter((w) => w.key !== wKey('exhibit')); justHung = S.lesson; change(); ceremonyHang(S.lesson); }
   else if (a === 'unhang') { S.done[S.lesson] = false; change(); }
-  else if (a === 'rest') { S.ex[S.lesson] = Object.assign({}, S.ex[S.lesson], { rest: true, then: $('tThen').value, now: $('tNow').value }); change(); }
+  else if (a === 'rest') { S.ex[S.lesson] = Object.assign({}, S.ex[S.lesson], { rest: true, then: $('tThen').value, now: $('tNow').value }); S.waiting = S.waiting || []; if (!isWaiting('exhibit')) S.waiting.push({ key: wKey('exhibit'), lesson: S.lesson, label: hardLabel('exhibit'), at: Date.now() }); change(); }
   else if (a === 'nextp') { S.pi++; render(); }
   else if (a.startsWith('hard:')) { const k = a.slice(5); const ac = k.startsWith('act:') && ACT[k.slice(4)]; keeperOpen(ac ? `The "${String(ac.h).replace(/<[^>]*>/g, '')}" activity is hard for me.` : HARD[k] || 'This part is hard for me.'); }
   else if (a.startsWith('gl:')) glossCard(a.slice(3));
@@ -454,6 +468,11 @@ document.addEventListener('click', async (ev) => {
   else if (a.startsWith('glk:')) { const d = $('glDlg'); if (d && d.open) d.close(); keeperOpen(`Can you help me understand what "${a.slice(4)}" means for me?`); }
   else if (a === 'carryg') keeperOpen('I would like to bring something to the weekly gathering.');
   else if (a.startsWith('ready:')) { S.ready = S.ready || {}; S.ready[S.lesson] = a.slice(6); change(); }
+  else if (a.startsWith('smaller:')) { S.smaller = S.smaller || {}; const kk = wKey(a.slice(8)); S.smaller[kk] = !S.smaller[kk]; change(); }
+  else if (a.startsWith('wait:')) { const k = a.slice(5); S.waiting = S.waiting || []; if (!isWaiting(k)) S.waiting.push({ key: wKey(k), lesson: S.lesson, label: hardLabel(k), at: Date.now() }); change(); flash('Saved for later. It will wait for you in the waiting room on the map.'); }
+  else if (a.startsWith('unwait:')) { const kk = wKey(a.slice(7)); S.waiting = (S.waiting || []).filter((w) => w.key !== kk); change(); }
+  else if (a.startsWith('wdone:')) { S.waiting.splice(+a.slice(6), 1); change(); }
+  else if (a === 'retno') { S.retDate = new Date().toDateString(); change(); }
   else if (a === 'trnext') { S.tq = (S.tq || 0) + 1; render(); }
   else if (a === 'trhard') keeperOpen('I find it really hard to name anything I like or love about myself.');
   else if (a === 'studysave') { const v = $('tStudy').value.trim(); if (!v) return; S.entries.unshift({ when: new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }), where: where(), text: v }); change(); flash('Saved to your Study'); }
@@ -550,7 +569,8 @@ function viewMap() {
   const leaf = 'M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z';
   const leaves = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2, rr = 96 + (i % 3) * 14; return `<path d="${leaf}" fill="${i % 2 ? '#7A8C6E' : '#4A5440'}" transform="translate(${(450 + Math.cos(a) * rr * 1.5).toFixed(0)} ${(330 + Math.sin(a) * rr).toFixed(0)}) rotate(${(i * 53) % 360})"/>`; }).join('');
   const today = new Date().toDateString(), askIn = !S.noCheckin && !(S.mood && S.mood.date === today);
-  main.innerHTML = `${askIn ? `<section class="checkin" aria-label="Check in"><div><b class="serif">How are you arriving today?</b><span class="muted">Optional. It helps the archive meet you where you are.</span></div><div class="row">${Object.entries(MOODS).map(([k, v]) => `<button class="chip" data-act="mood:${k}"><span aria-hidden="true">${v.e}</span> ${v.h}</button>`).join('')}</div><button class="kx2" data-act="skipin" aria-label="Skip the check-in for today">×</button></section>` : ''}<div class="title"><span class="kick">Your map</span><h1>The castle</h1><p class="intro">Walk the halls in order, around the courtyard. Each room shows a candle for every exhibit. ${nx ? `The glowing room is a good place to go next.` : 'Every exhibit is hung. Opening Night is ready for you.'}</p></div>
+  main.innerHTML = `${askIn ? `<section class="checkin" aria-label="Check in"><div><b class="serif">How are you arriving today?</b><span class="muted">Optional. It helps the archive meet you where you are.</span></div><div class="row">${Object.entries(MOODS).map(([k, v]) => `<button class="chip" data-act="mood:${k}"><span aria-hidden="true">${v.e}</span> ${v.h}</button>`).join('')}</div><button class="kx2" data-act="skipin" aria-label="Skip the check-in for today">×</button></section>` : ''}${askIn ? '' : returnPanel()}<div class="title"><span class="kick">Your map</span><h1>The castle</h1><p class="intro">Walk the halls in order, around the courtyard. Each room shows a candle for every exhibit. ${nx ? `The glowing room is a good place to go next.` : 'Every exhibit is hung. Opening Night is ready for you.'}</p></div>
+  ${waitingPanel()}
   <section class="panel mapwrap" id="map">
   <svg class="castle" viewBox="0 0 900 620" role="group" aria-label="Map of the castle. Choose a room to enter it.">
     <defs><pattern id="flag" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#EDE6D8"/><path d="M0 0H40M0 20H40M20 0V20M0 20V40M40 20V40" stroke="#D9CFBF" stroke-width="1.5"/></pattern></defs>
@@ -593,6 +613,7 @@ function viewWelcome() {
   <h1>Welcome to your archive${first ? ', ' + esc(first) : ''}</h1>
   <p class="big">This castle holds one story: yours.</p>
   <p>Over six halls you will look at what a late diagnosis changed, name what was lost and what you kept, and re-caption the things that were said about you with what you know now. By the end, the walls hold an exhibition of your life, in your words.</p>
+  <p>This course is designed to stretch you, not overwhelm you. When something feels hard, we will make it smaller rather than skip it. Anything you are not ready for can wait for you, safely, until you are.</p>
   <h2>How the archive works</h2>
   <div class="how">
     <div><b>The halls</b><p>Six halls, walked in order around the courtyard. Each has three or four short lessons of about 15 minutes.</p></div>
@@ -856,7 +877,7 @@ async function keeperSend(text) {
   text = String(text || '').trim(); if (!text || keeperBusy) return;
   K.push({ role: 'user', content: text }); keeperBusy = true; keeperDraw();
   try {
-    const r = await api('/api/keeper', { method: 'POST', body: JSON.stringify({ messages: K.map(({ role, content }) => ({ role, content })), context: { name: firstName(), where: whereNow(), mood: S.mood && S.mood.date === new Date().toDateString() ? S.mood.v : '', done: doneAll() } }) });
+    const r = await api('/api/keeper', { method: 'POST', body: JSON.stringify({ messages: K.map(({ role, content }) => ({ role, content })), context: { name: firstName(), where: whereNow(), mood: S.mood && S.mood.date === new Date().toDateString() ? S.mood.v : '', done: doneAll(), waiting: (S.waiting || []).map((w) => w.label).slice(0, 8) } }) });
     K.push({ role: 'assistant', content: r.reply || 'I am here.', crisis: !!r.crisis });
   } catch (e) {
     K.push({ role: 'assistant', content: e.signin ? 'You have been signed out. Please sign in again to keep talking.' : 'I could not reach the archive just then. Please try again in a moment. If you need someone now, Lifeline is on 13 11 14.' });

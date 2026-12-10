@@ -28,7 +28,7 @@ export default async (req) => {
   await store().setJSON(k, used + 1);
 
   const c = body.context || {};
-  const ctx = [`Their first name: ${String(c.name || 'not given').slice(0, 40)}`, `Where they are in the archive: ${String(c.where || 'the map').slice(0, 120)}`, `How they said they are arriving today: ${String(c.mood || 'not shared').slice(0, 20)}`, `Exhibits hung so far: ${Number(c.done) || 0} of 19`].join('\n');
+  const ctx = [`Their first name: ${String(c.name || 'not given').slice(0, 40)}`, `Where they are in the archive: ${String(c.where || 'the map').slice(0, 120)}`, `How they said they are arriving today: ${String(c.mood || 'not shared').slice(0, 20)}`, `Things they saved for later: ${Array.isArray(c.waiting) && c.waiting.length ? c.waiting.slice(0, 8).map((x) => String(x).slice(0, 60)).join('; ') : 'none'}`, `Exhibits hung so far: ${Number(c.done) || 0} of 19`].join('\n');
   if (!msgs[0] || msgs[0].role !== 'user') msgs.unshift({ role: 'user', content: '(The member has opened the Keeper.)' });
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
