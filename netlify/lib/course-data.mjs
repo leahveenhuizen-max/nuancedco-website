@@ -28,7 +28,7 @@ export default {
    "kicker": "Hall 2",
    "name": "Lost and Found",
    "module": "Recognise the losses",
-   "intro": "A vague heaviness is hard to hold. A named loss is easier. This hall catalogues what was lost, and what you kept.",
+   "intro": "This hall catalogues what was lost, and what you kept.",
    "ids": [
     "2.1",
     "2.2",
@@ -115,7 +115,7 @@ export default {
   },
   "0.2": {
    "title": "Your grounding plan",
-   "body": "Grief work can stir things up. That's normal, and it's why you pack a kit before you walk in.\n\nA grounding plan is a short list of things that bring you back to the present when feelings get big. For some people it's movement: a walk, stretching, rocking. For others it's sound or texture: a favourite song, a weighted blanket, something cold to hold. For others it's a person they can text.\n\nIf a lesson feels like too much, you can pause it, mark an exhibit as \"not ready yet\", or close the archive and come back another day. That isn't failing. That's looking after yourself.\n\n[[pause: Think back to the last time you felt overwhelmed. What helped, even a little?]]\n\nYour exhibit is just below.",
+   "body": "Grief work can stir things up. That's normal, and it's why you pack a kit before you walk in.\n\nA grounding plan is a short list of things that bring you back to the present when feelings get big. For some people it's movement: a walk, stretching, rocking. For others it's sound or texture: a favourite song, a weighted blanket, something cold to hold. For others it's a person they can text.\n\nIf a lesson feels like too much, you can pause it, mark an exhibit as \"not ready yet\", or close the archive and come back another day. Doing that is looking after yourself, and it still counts as doing the course.\n\n[[pause: Think back to the last time you felt overwhelmed. What helped, even a little?]]\n\nYour exhibit is just below.",
    "exhibit": {
     "name": "The Curator's Kit",
     "then": "I'll just push through if it gets hard.",
@@ -137,7 +137,7 @@ export default {
   },
   "1.1": {
    "title": "Relief and grief can both be true",
-   "body": "For many people, the first feeling after a late diagnosis is relief. Finally, an explanation. Finally, a word for something you've felt your whole life.\n\nThen, a little later, something heavier can turn up. It might arrive while you're reading an old school report, watching a child play, or lying awake running through the years.\n\n[[pause: When the words first arrived, what did you feel? And did something else turn up later?]]\n\nIf that sounds familiar, you're not doing this wrong. Many late-diagnosed adults describe exactly this: relief first, then grief. Sometimes both on the same day.\n\nYou might be replaying old memories with new eyes. You might feel sad about the years you spent believing you were lazy, difficult or too much. You might even feel guilty for being sad about something that also brought answers.\n\nThere's a name for grief that other people don't see: disenfranchised grief. Nobody brings flowers when you grieve a version of your life that never happened. That doesn't make it any less real.\n\nSo here's the one thing to take from this lesson: relief and grief can both be true.\n\nYour exhibit is just below. Take your time with it.",
+   "body": "For many people, the first feeling after a late diagnosis is relief. Finally, an explanation. Finally, a word for something you've felt your whole life.\n\nThen, a little later, something heavier can turn up. It might arrive while you're reading an old school report, watching a child play, or lying awake running through the years.\n\n[[pause: When the words first arrived, what did you feel? And did something else turn up later?]]\n\nIf that sounds familiar, you're not doing this wrong. Many late-diagnosed adults describe exactly this: relief first, then grief. Sometimes both on the same day.\n\nYou might be replaying old memories with new eyes. You might feel sad about the years you spent believing you were lazy, difficult or too much. You might even feel guilty for being sad about something that also brought answers.\n\nThere's a name for grief that other people don't see: disenfranchised grief. Nobody brings flowers when you grieve a version of your life that never happened. That doesn't make it any less real.\n\nIf you remember one thing from this lesson, make it that relief and grief can sit side by side.\n\nYour exhibit is just below. Take your time with it.",
    "exhibit": {
     "name": "Two Labels, One Object",
     "then": "I should only feel relieved.",
@@ -159,7 +159,7 @@ export default {
   },
   "1.3": {
    "title": "Why it can feel so loud",
-   "body": "If you're AuDHD, these feelings can arrive all at once, like a fog. There are good reasons for that.\n\nFirst, you may have been missed twice. One set of traits can hide the other for decades.\n\nSecond, masking. The more you masked, the more there may be to grieve once you start to stop.\n\nThird, big feelings with delayed words. Many neurodivergent people feel things intensely but can't name them in the moment, so grief might show up first as exhaustion, irritability or shutdown.\n\n[[pause: Where in your body, or your energy, did this first show up? Tiredness, a short fuse, wanting to hide?]]\n\nIf you're autistic, grief might centre on a lifetime of feeling different. If you're ADHD, it might centre on lost opportunities. If you're both, it might be a bit of everything.\n\nIt's normal to move in and out of these feelings for a long time. Over time, many people notice their baseline shifting towards more self-compassion.\n\nYour exhibit for this lesson is just below.",
+   "body": "If you're AuDHD, these feelings can arrive all at once, like a fog. There are good reasons for that.\n\nYou may have been missed twice, because one set of traits can hide the other for decades.\n\nIf you masked a lot, there may be more to grieve once you start to stop.\n\nAnd many neurodivergent people feel things intensely but can't name them in the moment, so grief might show up first as exhaustion, irritability or shutdown.\n\n[[pause: Where in your body, or your energy, did this first show up? Tiredness, a short fuse, wanting to hide?]]\n\nAutistic grief often centres on a lifetime of feeling different, and ADHD grief on lost opportunities. If you're AuDHD, you may recognise some of each.\n\nIt's normal to move in and out of these feelings for a long time. Over time, many people notice their baseline shifting towards more self-compassion.\n\nYour exhibit for this lesson is just below.",
    "exhibit": {
     "name": "The Weather Report",
     "then": "I'm just tired and cranky.",
@@ -181,7 +181,7 @@ export default {
   },
   "2.2": {
    "title": "Grieving the masked years",
-   "body": "One of the biggest losses is the hardest to see: all the energy that went into masking.\n\nMasking means hiding or compensating for your natural traits so you fit in. Research with autistic adults describes it as exhausting, and people do it for real reasons, like connecting with others or avoiding being bullied.\n\n[[pause: Picture the version of you that went out into the world. What did that mask look like? What did it cost?]]\n\nMasking might have cost you rest, because you were always performing. Connection, because people knew the mask and not you. Self-knowledge, because you lost track of what you actually like. And health, through burnout.\n\nTo be really clear: grieving the masked years isn't blaming yourself for masking. Your mask kept you safe. This is simply acknowledging what it cost.\n\nYour exhibit is just below.",
+   "body": "One of the biggest losses is the hardest to see: all the energy that went into masking.\n\nMasking means hiding or compensating for your natural traits so you fit in. Research with autistic adults describes it as exhausting, and people do it for real reasons, like connecting with others or avoiding being bullied.\n\n[[pause: Picture the version of you that went out into the world. What did that mask look like? What did it cost?]]\n\nMasking might have cost you rest, because you were always performing. Connection, because people knew the mask and not you. Self-knowledge, because you lost track of what you actually like. And health, through burnout.\n\nGrieving the masked years is a different thing from blaming yourself for masking. Your mask kept you safe, and you're allowed to look honestly at what it cost.\n\nYour exhibit is just below.",
    "exhibit": {
     "name": "The Mask Collection",
     "then": "I was fake for years.",
@@ -192,11 +192,11 @@ export default {
   },
   "2.3": {
    "title": "Why AuDHD losses can stack up",
-   "body": "If you're AuDHD, your losses might stack up in particular ways.\n\nYou might have had two sets of needs, and support for one didn't help the other. You might have lived with contradictions that looked like failure from the outside, like needing routine but craving novelty, or hyperfocusing and then crashing. And you might have been double masking, hiding both sets of traits at once.\n\n[[pause: What's one contradiction in you that other people misread? What were they missing?]]\n\nIf you're autistic, your losses might cluster around connection, sensory overload and burnout. If you're ADHD, around study, jobs, money and deadlines. If you're both, your map might hold a bit of everything.\n\nYour exhibit is a map of your losses. You don't have to fill every corner. Choose one loss to name in your Study, if you want to.",
+   "body": "If you're AuDHD, your losses might stack up in particular ways.\n\nYou might have had two sets of needs, and support for one didn't help the other. You might have lived with contradictions that looked like failure from the outside, like needing routine but craving novelty, or hyperfocusing and then crashing. And you might have been double masking, hiding both sets of traits at once.\n\n[[pause: What's one contradiction in you that other people misread? What were they missing?]]\n\nAutistic losses often cluster around connection, sensory overload and burnout, and ADHD losses around study, work, money and deadlines. Your map might hold some of each.\n\nYour exhibit is a map of your losses. You don't have to fill every corner. Choose one loss to name in your Study, if you want to.",
    "exhibit": {
     "name": "The Double Exhibit",
     "then": "I'm a walking contradiction.",
-    "now": "Needing routine and craving novelty is two sets of needs, not a failure.",
+    "now": "Needing routine and craving novelty means I have two sets of needs to look after.",
     "task": "Name one contradiction in yourself that other people misread."
    },
    "note": ""
@@ -214,7 +214,7 @@ export default {
   },
   "3.2": {
    "title": "Envy and the \"what if\" loop",
-   "body": "Two things people rarely say out loud: envy, and the \"what if\" loop.\n\nEnvy of people who were diagnosed early, who got support and language you didn't, is very common. It isn't petty. Envy often points to something you needed and didn't get.\n\nThen there's the loop. What if someone had noticed at eight, or fifteen, or twenty-five? What if you'd finished that degree, or kept that job?\n\n[[pause: Which what-if comes back most often for you?]]\n\nThat loop is your brain trying to make sense of the loss. A few things can help. Notice it and name it: \"There's the what-if loop again.\" Let it finish one thought, then gently come back to today. And ask, \"What does this what-if tell me I need now?\"\n\nYour exhibit is just below.",
+   "body": "Two things people rarely say out loud: envy, and the \"what if\" loop.\n\nEnvy of people who were diagnosed early, who got support and language you didn't, is very common. Far from being petty, envy often points to something you needed and didn't get.\n\nThen there's the loop. What if someone had noticed at eight, or fifteen, or twenty-five? What if you'd finished that degree, or kept that job?\n\n[[pause: Which what-if comes back most often for you?]]\n\nThat loop is your brain trying to make sense of the loss. A few things can help. Notice it and name it: \"There's the what-if loop again.\" Let it finish one thought, then come back to today. And ask, \"What does this what-if tell me I need now?\"\n\nYour exhibit is just below.",
    "exhibit": {
     "name": "Postcards From the Other Timeline",
     "then": "What if someone had noticed at eight?",
@@ -247,7 +247,7 @@ export default {
   },
   "4.2": {
    "title": "Sensory overload or anxiety?",
-   "body": "Many late-diagnosed people realise that some of what they called anxiety for years was at least partly their nervous system reacting to too much input: noise, light, crowds, textures or smells.\n\n[[pause: Think of a time you put a feeling down to anxiety. What was happening around you? Was the room loud, bright, crowded?]]\n\nThis doesn't mean anxiety isn't real or doesn't need support. It means it's worth asking, \"Is this worry, or is my environment too much right now?\"\n\nSo for the next while, notice when that feeling spikes. Is it in busy, bright or noisy places? Try a sensory change first, like headphones, sunglasses or a quieter room. And talk to your GP about what you notice.\n\nYour exhibit is just below.",
+   "body": "Many late-diagnosed people realise that some of what they called anxiety for years was at least partly their nervous system reacting to too much input: noise, light, crowds, textures or smells.\n\n[[pause: Think of a time you put a feeling down to anxiety. What was happening around you? Was the room loud, bright, crowded?]]\n\nThis doesn't mean anxiety isn't real or doesn't need support. It means it's worth asking, \"Is this worry, or is my environment too much right now?\"\n\nSo for the next while, notice when that feeling spikes. Is it in places where there's a lot going on? Try a sensory change first, like headphones, sunglasses or a quieter room. And talk to your GP about what you notice.\n\nYour exhibit is just below.",
    "exhibit": {
     "name": "Sensory Map of a Day",
     "then": "I always ruin things by leaving early.",
@@ -258,7 +258,7 @@ export default {
   },
   "4.3": {
    "title": "Unmasking safely",
-   "body": "Masking wasn't fake or weak. It kept you safe. So unmasking should happen at a pace, and in places, that feel safe.\n\nStart small. At home, alone, or with one trusted person. Pick one thing: stim freely, skip forced eye contact, wear the comfy clothes, or say no.\n\n[[pause: What's one small thing you could stop performing, somewhere that feels safe?]]\n\nIt's okay to keep some masks at work while you drop others with friends. And expect some wobbles. Many people feel more exposed at first, and that's normal.\n\nPay attention to what feels lighter when you stop performing. That's useful information.\n\nYour exhibit is just below.",
+   "body": "Your mask was a survival skill, so unmasking should happen at a pace, and in places, that feel safe.\n\nStart small. At home, alone, or with one trusted person. Pick one thing: stim freely, skip forced eye contact, wear the comfy clothes, or say no.\n\n[[pause: What's one small thing you could stop performing, somewhere that feels safe?]]\n\nIt's okay to keep some masks at work while you drop others with friends. And expect some wobbles. Many people feel more exposed at first, and that's normal.\n\nPay attention to what feels lighter when you stop performing. That's useful information.\n\nYour exhibit is just below.",
    "exhibit": {
     "name": "The Restoration",
     "then": "I don't know who I am without the mask.",
@@ -269,7 +269,7 @@ export default {
   },
   "4.4": {
    "title": "Authenticity and self-compassion",
-   "body": "Unmasking isn't only about stopping things. It's about discovering what you actually like, need and enjoy when nobody is watching.\n\nResearch with women diagnosed as autistic later in life found the diagnosis helped some of them shift from being self-critical to self-compassionate. That shift takes time, and it rarely happens in a straight line.\n\n[[pause: What's something you've discovered you genuinely enjoy, now that you're paying attention? It might belong in your Treasury.]]\n\nSelf-compassion can be very simple. Ask yourself, \"What would I say to a friend right now?\" Then say it to yourself.\n\nA small step for this lesson: one thing you'll stop apologising for, and one safe place to unmask a little.",
+   "body": "Unmasking also means discovering what you actually like, need and enjoy when nobody is watching.\n\nResearch with women diagnosed as autistic later in life found the diagnosis helped some of them shift from being self-critical to self-compassionate. That shift takes time, and it rarely happens in a straight line.\n\n[[pause: What's something you've discovered you genuinely enjoy, now that you're paying attention? It might belong in your Treasury.]]\n\nSelf-compassion can be very simple. Ask yourself, \"What would I say to a friend right now?\" Then say it to yourself.\n\nA small step for this lesson: one thing you'll stop apologising for, and one safe place to unmask a little.",
    "exhibit": {
     "name": "Letter to My Younger Self",
     "then": "You're just too sensitive.",
@@ -280,7 +280,7 @@ export default {
   },
   "5.1": {
    "title": "Grief comes in waves",
-   "body": "Welcome to the New Wing. Grief doesn't finish on a schedule, and moving forward doesn't mean leaving it behind.\n\nYou might feel settled for weeks, then a memory or a date brings it all back. That isn't going backwards. Healthy grieving swings between facing the loss and getting on with life.\n\n[[pause: Looking back over your time in the archive, what has helped? What hasn't? Where are you now?]]\n\nMoving forward often isn't a finish line. It's a gentler baseline.\n\nThe younger you was doing their best without a map. Self-compassion isn't letting yourself off the hook. It's treating yourself the way you'd treat a friend who'd been through the same thing.\n\nYour exhibit is just below.",
+   "body": "Welcome to the New Wing. Grief doesn't finish on a schedule, and moving forward doesn't mean leaving it behind.\n\nYou might feel settled for weeks, then a memory or a date brings it all back. You haven't gone backwards. Healthy grieving swings between facing the loss and getting on with life.\n\n[[pause: Looking back over your time in the archive, what has helped? What hasn't? Where are you now?]]\n\nOver time, most people find the lows ease and the baseline gets gentler.\n\nThe younger you was doing their best without a map. Self-compassion means treating yourself the way you'd treat a friend who'd been through the same thing.\n\nYour exhibit is just below.",
    "exhibit": {
     "name": "The Tide Chart",
     "then": "I should be over this by now.",
@@ -291,7 +291,7 @@ export default {
   },
   "5.2": {
    "title": "Finding your people",
-   "body": "One thing comes up again and again, in research and in lived experience: connection. Autistic adults describe feeling more at ease with other autistic people. Newly diagnosed people say shared stories help them feel they belong.\n\n[[pause: Have you ever felt, even briefly, that you'd found your people? Where were you, and who was there?]]\n\nFinding your people isn't a bonus. It's part of healing.\n\nIf you're autistic, connection might feel best in small, predictable spaces. If you're ADHD, it might thrive on shared activities or body doubling. If you're both, look for a bit of each.\n\nYour exhibit is just below.",
+   "body": "One thing comes up again and again, in research and in lived experience: connection. Autistic adults describe feeling more at ease with other autistic people. Newly diagnosed people say shared stories help them feel they belong.\n\n[[pause: Have you ever felt, even briefly, that you'd found your people? Where were you, and who was there?]]\n\nFor many late-diagnosed adults, finding their people is where the healing really starts.\n\nAutistic people often connect best in small, predictable spaces, and ADHD people through shared activities or body doubling. If you're AuDHD, look for a bit of each.\n\nYour exhibit is just below.",
    "exhibit": {
     "name": "The Guest Book",
     "then": "No one really gets me.",

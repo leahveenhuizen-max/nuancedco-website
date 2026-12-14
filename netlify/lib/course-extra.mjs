@@ -2,15 +2,15 @@
 // Research notes are checked against PubMed. Plain language, Australian English, no em dashes.
 export default {
   '0.1': {
-    key: 'You set the pace. Going slowly is not doing it wrong.',
-    more: ['This archive is built for brains that work in bursts, loops and deep dives. You can read one lesson and stop. You can do three in a night and then not come back for a month. Both are fine, and the archive will be exactly as you left it.', 'If you get stuck, skip ahead. If something feels too close, mark it "Not ready yet". The candles do not judge the order you light them in.'],
+    key: 'You set the pace here, and slow still counts.',
+    more: ['This archive is built for brains that work in bursts, loops and deep dives. You can read one lesson and stop. You can do three in a night and then not come back for a month. Both are fine, and the archive will be exactly as you left it.', 'If you get stuck, take a smaller step or save it for later. The candles don’t mind what order you light them in.'],
     research: { f: 'A 2025 randomised trial found that a psychoeducation group for adults with ADHD improved quality of life, even when day-to-day symptoms did not change. Understanding yourself is worth something on its own.', c: 'Holsbrekken et al., 2025, BMC Psychiatry', doi: '10.1186/s12888-025-07452-5' },
     practice: { h: 'Choose your pace', mins: 2, steps: ['Picture your energy this week as a battery. Is it full, half or nearly flat?', 'Pick a pace that matches: a lesson a day, a lesson a week, or "when I feel like it".', 'Write your pace in this lesson’s exhibit, so future you can read it.'] },
     flip: { old: 'If I don’t finish it properly, I’ve failed.', kind: 'There is no properly. One hung exhibit is still an exhibition.' }
   },
   '0.2': {
     key: 'Plan for overwhelm before it arrives, while your thinking brain is online.',
-    more: ['When feelings get big, the part of us that makes plans goes quiet. That is why a kit packed in advance works better than trying to think of something in the moment.', 'Sensory comfort counts as a real tool. A weighted blanket, the right lighting, or headphones are not indulgences. For many neurodivergent people they are the difference between coping and not.'],
+    more: ['When feelings get big, the part of us that makes plans goes quiet. That is why a kit packed in advance works better than trying to think of something in the moment.', 'Sensory comfort counts as a real tool. For a lot of neurodivergent people, a weighted blanket, the right lighting or a good pair of headphones is the difference between coping and not.'],
     research: { f: 'In an Australian study, sensory over-responsivity and stress linked autistic traits to anxiety. The authors suggest calmer, sensory-friendly spaces as one way to ease anxiety and stress.', c: 'Amos et al., 2019, Journal of Autism and Developmental Disorders', doi: '10.1007/s10803-018-3695-6' },
     practice: { h: 'The long exhale', mins: 2, steps: ['Breathe in through your nose for a count of four.', 'Breathe out slowly for a count of six, as if cooling soup.', 'Repeat five times. Notice one thing in the room that is steady.'] },
     flip: { old: 'I’ll just push through if it gets hard.', kind: 'Pausing is part of the work. My kit is how I keep going.' }
@@ -24,48 +24,48 @@ export default {
   },
   '1.1': {
     key: 'Relief and grief often arrive together. Both are allowed.',
-    more: ['Relief usually comes from understanding: there is a reason, and it is not a character flaw. Grief usually comes from looking back: all the times you struggled without knowing why, and the help that never came.', 'Some people also feel a third thing later: belief. A slow trust that the diagnosis fits, and that the person in the old memories was doing their best with what they had.'],
+    more: ['Relief usually comes from finally having a reason, one that was never about your character. Grief usually comes from looking back: all the times you struggled without knowing why, and the help that never came.', 'Some people also feel a third thing later: belief. A slow trust that the diagnosis fits, and that the person in the old memories was doing their best with what they had.'],
     research: { f: 'A 2026 study of 225 posts by late-identified autistic and ADHD adults described a "Grief, Relief and Belief" cycle. It included grieving for a younger self, feeling gratitude, and burnout after diagnosis.', c: 'Mair et al., 2026, Autism', doi: '10.1177/13623613261437916' },
     practice: { h: 'Both hands', mins: 2, steps: ['Hold out your left hand and name one thing you feel relieved about.', 'Hold out your right hand and name one thing you feel grief about.', 'Bring both hands to your chest. You can hold both.'] },
-    flip: { old: 'I should only feel relieved.', kind: 'Relief and grief can live in the same week, the same day, the same breath.' }
+    flip: { old: 'I should only feel relieved.', kind: 'Relief and grief can turn up in the same week, sometimes in the same hour.' }
   },
   '1.2': {
-    key: 'Doubting your diagnosis is common. It is usually old shame talking, not new evidence.',
+    key: 'Doubting your diagnosis is common, and it’s usually old shame doing the talking.',
     more: ['After years of being told you were overreacting, it makes sense that a voice asks, "Am I just making excuses?" That voice was trained by other people’s opinions.', 'You do not have to argue with it. You can notice it, name it ("there’s the doubt again"), and keep walking.'],
     research: { f: 'Clinicians writing about compassion-focused approaches note that many autistic adults carry shame-based beliefs like "I don’t fit in" after years of criticism, and that kindness toward yourself is a skill that can be practised.', c: 'Mason et al., 2023, Frontiers in Psychology', doi: '10.3389/fpsyg.2023.1267968' },
     practice: { h: 'Name the voice', mins: 2, steps: ['Write the doubt exactly as it sounds.', 'Ask: whose voice does this sound like? A teacher, a parent, a manager?', 'Write one sentence back to it, as a friend would.'] },
-    flip: { old: 'Maybe I’m just making excuses.', kind: 'Explanations are not excuses. Understanding why helps me find what works.' }
+    flip: { old: 'Maybe I’m just making excuses.', kind: 'Knowing why I struggle helps me find what works for me.' }
   },
   '1.3': {
     key: 'After diagnosis, exhaustion is common. Your body is processing too.',
-    more: ['A late diagnosis can feel like a software update running in the background. You are re-reading your whole history, often while still working, parenting and masking. No wonder it is tiring.', 'If you feel flat, foggy or more sensitive to noise and light than usual, that is worth noticing. Lowering expectations for a while is not giving up. It is maintenance.'],
+    more: ['A late diagnosis can feel like a software update running in the background. You are re-reading your whole history, often while still working, parenting and masking. No wonder it is tiring.', 'If you feel flat, foggy or more sensitive to noise and light than usual, that is worth noticing. Lowering your expectations for a while is maintenance, the same way you’d rest a sore knee.'],
     research: { f: 'Autistic adults have described autistic burnout as long-lasting exhaustion, loss of skills and lower tolerance to sensory input. Recovery included acceptance, reduced expectations and doing things in an autistic way.', c: 'Raymaker et al., 2020, Autism in Adulthood', doi: '10.1089/aut.2019.0079' },
     practice: { h: 'Body weather check', mins: 2, steps: ['Close your eyes or soften your gaze.', 'Scan from head to toes. Where is it cloudy? Where is it clear?', 'Pick one tiny kindness for the cloudiest spot: a stretch, water, warmth.'] },
     flip: { old: 'I’m just tired and cranky.', kind: 'I’m carrying a lot. My energy is telling me something useful.' }
   },
   '2.1': {
-    key: 'A named loss is easier to hold than a vague heaviness.',
-    more: ['Common losses after a late diagnosis include time, study and career paths, relationships that ended without you knowing why, health, and the supported childhood you might have had.', 'You do not need to name every loss today. One clear name is enough to make the fog a little thinner.'],
+    key: 'Naming one loss clearly can make the fog easier to move through.',
+    more: ['Some losses show up straight away. Others take weeks to surface. Both kinds belong in the catalogue.', 'You do not need to name every loss today. One clear name is enough to make the fog a little thinner.'],
     research: { f: 'In a 2026 study of late-identified neurodivergent adults, one major theme was "The Life I Could Have Had": a real sense of loss for paths not taken. Naming it is part of making sense of it.', c: 'Mair et al., 2026, Autism', doi: '10.1177/13623613261437916' },
     practice: { h: 'One loss, one kept', mins: 3, steps: ['Name one loss in five words or fewer.', 'Name one thing you kept despite it: a skill, a friend, a stubborn hope.', 'Hang both on the lost property rail above.'] },
     flip: { old: 'I wasted my twenties.', kind: 'I spent my twenties surviving without a map. That took strength.' }
   },
   '2.2': {
-    key: 'Your masks kept you safe. Grieving their cost is not blaming yourself.',
-    more: ['Masking can look like rehearsing conversations, copying other people’s laughs, forcing eye contact, hiding stims, or saying yes when every part of you means no.', 'Each mask did a job. Some still do. The goal is not to throw them all away, but to choose when you wear them.'],
+    key: 'Your masks did a job. You can honour that and still grieve what they cost.',
+    more: ['Masking can look like rehearsing conversations, copying other people’s laughs, forcing eye contact, hiding stims, or saying yes when every part of you means no.', 'Each mask did a job. Some still do. Over time, the aim is to choose when you wear them.'],
     research: { f: 'In a study of 92 autistic adults, people masked to fit in and connect with others. The costs included exhaustion and threats to their sense of self.', c: 'Hull et al., 2017, Journal of Autism and Developmental Disorders', doi: '10.1007/s10803-017-3166-5' },
     practice: { h: 'The mask inventory', mins: 3, steps: ['List three masks you wear, like "the agreeable one" or "the joker".', 'Beside each, write where you wear it most.', 'Notice which one feels heaviest. You do not have to set it down. Knowing it is there is the work for now.', 'Only if you feel ready: circle one you would be curious to loosen, even a little, somewhere safe.'] },
     flip: { old: 'I was fake for years.', kind: 'I was protecting myself in a world that did not make room for me.' }
   },
   '2.3': {
-    key: 'If you are AuDHD, your traits can pull in opposite directions. That is not a contradiction in you. It is two wirings sharing one body.',
+    key: 'If you’re AuDHD, your traits can pull in opposite directions, because two wirings are sharing one body.',
     more: ['You might crave routine and get bored of it. Need quiet and seek stimulation. Love deep focus and lose track of time. People often misread these as inconsistency or attention-seeking.', 'Understanding the push and pull can turn self-blame into problem-solving: how do I give both parts of me what they need?'],
     research: { f: 'Women diagnosed with both autism and ADHD in adulthood described being undiagnosed as confusing and traumatising, and called for trauma-informed support before and after diagnosis.', c: 'Craddock, 2024, Qualitative Health Research', doi: '10.1177/10497323241253412' },
     practice: { h: 'Both, and', mins: 2, steps: ['Write one pair of traits that clash, like "I need routine / I need novelty".', 'Add "and" between them instead of "but".', 'Name one small way to honour both, like the same walk with a new podcast.'] },
     flip: { old: 'I’m a walking contradiction.', kind: 'I’m a person with more than one set of needs, and they all count.' }
   },
   '3.1': {
-    key: 'Anger after a late diagnosis often points at being missed. It means you mattered.',
+    key: 'Anger after a late diagnosis often points at being missed, and being missed hurts because you mattered.',
     more: ['You might feel angry at schools that labelled you, at doctors who dismissed you, at systems that did not see you, or at yourself. Anger often protects something tender underneath, like the child who needed help.', 'Anger is information. It shows you where a boundary was crossed and what you will not accept again.'],
     research: { f: 'Women diagnosed autistic in adulthood described feeling "just so different" for years, especially in relationships, long before anyone gave them an explanation.', c: 'Kanfiszer et al., 2017, Autism', doi: '10.1177/1362361316687987' },
     practice: { h: 'Where does it point?', mins: 3, steps: ['Finish the sentence: "I’m angry that..."', 'Then: "Underneath, I’m sad that..."', 'Then: "What I needed was..."'] },
@@ -79,7 +79,7 @@ export default {
     flip: { old: 'If someone had noticed, my whole life would be different.', kind: 'I can’t change who noticed then. I can choose what I notice now.' }
   },
   '3.3': {
-    key: 'Feelings live in the body. Let anger move through you, not stay stuck.',
+    key: 'Anger lives in the body too, so give it a way out.',
     more: ['Writing a letter you never send can help you say the whole thing, without editing for anyone else’s feelings. Then moving your body helps the energy go somewhere.', 'Fast walking, shaking out your arms, dancing in the kitchen and pushing against a wall all count. Choose what feels safe for your body.'],
     research: { f: 'Big, fast-rising emotions are now widely recognised as a common part of ADHD in adults, not a character flaw. Understanding this can turn shame into strategy.', c: 'Faraone et al., 2019, Journal of Child Psychology and Psychiatry', doi: '10.1111/jcpp.12899' },
     practice: { h: 'Shake it out', mins: 2, steps: ['Stand up. Shake your hands for ten seconds.', 'Add your arms, then your shoulders, for another twenty.', 'Stop, stand still and notice what changed.'] },
@@ -87,7 +87,7 @@ export default {
   },
   '4.1': {
     key: 'Separate three things: your brain, the mask you learned, and the shame you were given.',
-    more: ['Your brain is how you are wired: how you process sound, time, attention and people. The mask is what you learned to perform to get by. Shame is the story other people told about the first two.', 'When you untangle them, a lot of old labels lose their grip. "Lazy" often turns out to be task paralysis. "Too much" often turns out to be enthusiasm.'],
+    more: ['Your brain is how you are wired: how you process sound, time, attention and people. The mask is what you learned to perform to get by. Shame is the story other people told about the first two.', 'Once you start untangling them, old labels tend to loosen, and you might find a kinder word for something you’ve been called for years.'],
     research: { f: 'In a study of 294 autistic adults, more camouflaging was linked to less self-compassion. Both were linked to anxiety and depression, which suggests kindness toward yourself is worth practising.', c: 'Galvin et al., 2025, Autism in Adulthood', doi: '10.1089/aut.2023.0110' },
     practice: { h: 'Re-caption one label', mins: 2, steps: ['Pick one label from the card sort that landed in Shame.', 'Ask: what was actually happening in my brain?', 'Write a new, accurate caption.'] },
     flip: { old: 'Brilliant with patients, disorganised with paperwork.', kind: 'My attention follows people and meaning. Paperwork needs a different system, not more willpower.' }
@@ -101,7 +101,7 @@ export default {
   },
   '4.3': {
     key: 'Unmask slowly, somewhere safe. You choose what to keep.',
-    more: ['Unmasking is not one big reveal. It is lots of small experiments: stimming at home, wearing the comfy clothes, saying "I need a minute", or skipping eye contact with someone you trust.', 'Some people feel more exposed at first, and that is normal. You are allowed to keep some masks at work and drop others with friends.'],
+    more: ['Unmasking usually happens in small experiments, like stimming at home, wearing the comfy clothes, saying "I need a minute", or skipping eye contact with someone you trust.', 'Expect it to feel wobbly at times. Feeling exposed early on usually settles as you learn which places are safe.'],
     research: { f: 'Autistic adults who described recovering from burnout said doing things "in an autistic way", including unmasking, was part of what helped.', c: 'Raymaker et al., 2020, Autism in Adulthood', doi: '10.1089/aut.2019.0079' },
     practice: { h: 'One small experiment', mins: 2, steps: ['Choose one safe place: home, a friend’s place, a walk alone.', 'Choose one thing to stop performing there this week.', 'Afterwards, notice: lighter, heavier, or the same?'] },
     flip: { old: 'I don’t know who I am without the mask.', kind: 'I get to find out, slowly, and the finding out is the good part.' }
@@ -115,13 +115,13 @@ export default {
   },
   '5.1': {
     key: 'Grief comes in waves. Moving forward means a gentler baseline, not a finish line.',
-    more: ['You might feel settled for weeks, then an anniversary, a report card in a drawer or someone else’s diagnosis story brings it all back. That is not going backwards.', 'Healthy grieving tends to swing between facing the loss and getting on with life. Both sides of the swing are doing important work.'],
+    more: ['An anniversary, an old report card in a drawer or someone else’s diagnosis story can bring it all back. Waves like that are part of grieving.', 'Healthy grieving tends to swing between facing the loss and getting on with life. Both sides of the swing are doing important work.'],
     research: { f: 'The Dual Process Model of grief describes healthy coping as moving back and forth between facing the loss and taking breaks to rebuild daily life.', c: 'Stroebe & Schut, 2010, Omega', doi: '10.2190/OM.61.4.b' },
     practice: { h: 'Ride one wave', mins: 2, steps: ['Next time a wave arrives, name it: "This is a wave."', 'Open your tide chart and pick one thing from "What helps".', 'Remind yourself: waves rise and they also fall.'] },
     flip: { old: 'I should be over this by now.', kind: 'Grief has no deadline. Each wave is usually a little easier to ride.' }
   },
   '5.2': {
-    key: 'Finding your people is part of healing, not a bonus.',
+    key: 'Your people make the healing easier, so they’re worth looking for.',
     more: ['Many autistic and ADHD adults feel more at ease with people who share their neurotype. Conversation flows, fewer things need explaining, and masking can drop.', 'Your people might be in a community group, an online space, a hobby club or a support circle. Small and predictable is often best to start.'],
     research: { f: 'In a study of how stories are passed between people, autistic people shared information with other autistic people as well as non-autistic people did with each other, and reported good rapport. Difficulties showed up in mixed groups.', c: 'Crompton et al., 2020, Autism', doi: '10.1177/1362361320919286' },
     practice: { h: 'One small reach', mins: 3, steps: ['Think of one place your people might be: a group, a forum, a class.', 'Write one tiny first step, like looking it up or reading one post.', 'Put it in your calendar for this week.'] },
