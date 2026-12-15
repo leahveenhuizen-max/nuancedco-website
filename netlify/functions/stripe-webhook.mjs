@@ -18,6 +18,7 @@ const OLD_GROUPS = {
 };
 const ARCHIVE_GROUP = 'Archive of You members';
 const GATHERING_GROUP = 'Weekly Gathering members';
+const GATHERING_FOUNDING_GROUP = 'Weekly Gathering founding members';
 const store = () => getStore({ name: 'archive-of-you', region: 'ap-southeast-2', consistency: 'strong' });
 const ML = 'https://connect.mailerlite.com/api';
 
@@ -110,7 +111,7 @@ export default async (req) => {
     if ((s.metadata || {}).product === 'weekly-gathering') {
       const tier = (s.metadata || {}).tier === 'founding' ? 'founding' : 'standard';
       await store().setJSON(`gsub/${s.subscription || s.id}`, { email: email.toLowerCase(), name, tier, status: 'active', at: new Date().toISOString(), subscription: s.subscription || '' });
-      await addToGroup(email, name, GATHERING_GROUP);
+      await addToGroup(email, name, tier === 'founding' ? GATHERING_FOUNDING_GROUP : GATHERING_GROUP);
       console.log('Gathering member added', tier);
       return new Response('OK', { status: 200 });
     }
