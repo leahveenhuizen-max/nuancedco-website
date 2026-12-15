@@ -209,7 +209,7 @@ function viewHall() {
   const hl = D.H[S.hall];
   main.innerHTML = `<div class="title"><span class="kick">${esc(hl.kicker)} · ${esc(hl.module)}</span><h1>${esc(hl.name)}</h1><p class="intro">${esc(hl.intro)}</p></div>
   ${roomCard(S.hall)}
-  <section class="panel preface"><span class="lbl">Before you begin</span><p>Some of this hall will be hard. That’s expected, and you don’t have to get it perfect or work it all out on your own. The Keeper can help you talk through what is making it hard, any time. If you would rather talk with a real person, the weekly gathering and 1:1s with Leah are there too.</p><div class="row"><button class="btn ghost" data-act="kopen">Talk it through with the Keeper</button><span class="muted" style="font-size:15px">or with a person: <button class="link" data-act="carryg">the weekly gathering</button> · <a class="link" href="/book?from=archive" target="_blank" rel="noopener">a 1:1 with Leah</a></span></div></section>
+  <section class="panel preface"><span class="lbl">Before you begin</span><p>Some of this hall will be hard. That’s expected, and you don’t have to get it perfect or work it all out on your own. The Keeper can help you talk through what is making it hard, any time. If you would rather talk with a real person, you can book a 1:1 with Leah, or opt in to the weekly gathering on the map.</p><div class="row"><button class="btn ghost" data-act="kopen">Talk it through with the Keeper</button><span class="muted" style="font-size:15px">or with a person: <button class="link" data-act="carryg">the weekly gathering</button> · <a class="link" href="/book?from=archive" target="_blank" rel="noopener">a 1:1 with Leah</a></span></div></section>
   <div class="wall">${hl.ids.map((id) => piece(id, false)).join('')}</div>
   <p class="sample" style="background:color-mix(in srgb,var(--parch) 85%,transparent);border-radius:10px;padding:8px 12px;align-self:flex-start">Choose a frame to begin its lesson. A candle lights for each exhibit you hang.</p>`;
 }
@@ -328,6 +328,10 @@ const wKey = (k) => S.lesson + '|' + k;
 const isWaiting = (k) => (S.waiting || []).some((w) => w.key === wKey(k));
 const hardLabel = (k) => { const L = D.L[S.lesson]; if (k.startsWith('act:')) return (ACT[k.slice(4)] || {}).h || 'An activity'; return ({ practice: L.practice && L.practice.h, exhibit: L.exhibit && L.exhibit.name, study: 'A reflection prompt', flip: 'The old story card' })[k] || 'An activity'; };
 const hardRow = (k) => { const open = (S.smaller || {})[wKey(k)]; const tip = NUDGE[k.startsWith('act:') ? 'act' : k] || 'Try the very first part only.'; return `<div class="hardrow"><p class="nudge"><b>If this feels hard,</b> you might be close to something important.</p>${open ? `<p class="smaller"><b>A smaller step:</b> ${esc(tip)}</p>` : ''}<button class="btn ghost sm" data-act="smaller:${k}" aria-expanded="${!!open}">Take a smaller step</button>${isWaiting(k) ? `<span class="wsaved">Saved for later ✓ <button class="link" data-act="unwait:${k}">undo</button></span>` : `<button class="link" data-act="wait:${k}">Not yet, save it for later</button>`}<button class="link" data-act="hard:${k}">This one is hard for me</button><button class="link" data-act="glossary">What do these words mean?</button></div>`; };
+function gatherPanel() {
+  const n = gOpt.count, need = gOpt.needed, open = n >= need;
+  return `<section class="panel gatherp noprint"><span class="lbl">The weekly gathering</span><h2>${open ? 'Gathering soon' : 'Opening once ' + need + ' members opt in'}</h2><p>${open ? 'Enough members have opted in. Leah will email everyone who opted in with the day, time and link.' : `Leah runs a weekly online gathering for members, and it opens once ${need} or more people opt in. That way there are enough people in the room for everyone to get something out of it.`}</p><div class="row">${gOpt.optedIn ? `<span class="wsaved">You're in ✓ Leah will email you when it's set up.</span><button class="link" data-act="optout">Take me off the list</button>` : `<button class="btn ghost" data-act="optin">Count me in</button><span class="muted" style="font-size:15px">No commitment. You can change your mind any time.</span>`}</div>${n ? `<p class="muted" style="font-size:14px">${Math.min(n, need)} of ${need} so far.</p>` : ''}</section>`;
+}
 function waitingPanel() {
   const w = S.waiting || []; if (!w.length) return '';
   return `<section class="panel waiting noprint"><span class="lbl">The waiting room · ${w.length} waiting for you</span><p class="muted" style="font-size:15px">Things you saved for later. No rush. When you are ready, take a smaller step with one.</p><ul>${w.map((x, i) => `<li><span><b>${esc(x.label)}</b> <span class="muted">· Lesson ${esc(x.lesson)}</span></span><span><button class="link" data-act="lesson:${esc(x.lesson)}">Go there</button> · <button class="link" data-act="wdone:${i}">Done</button></span></li>`).join('')}</ul></section>`;
@@ -616,7 +620,8 @@ function viewMap() {
   </svg>
   <div class="row">${nx ? `<button class="btn" data-act="lesson:${nx}">${S.last ? 'Continue' : 'Begin'}: ${esc(D.L[nx].title)}</button>` : '<button class="btn" data-act="opening">Go to Opening Night</button>'}<button class="btn ghost" data-act="welcome">Read the welcome letter</button><button class="btn ghost" data-act="tour:0">Show me around</button></div>
   </section>
-  <div class="grid3">${D.H.map((hl, i) => `<button class="hallcard" data-act="hall:${i}" style="--hc:${HX[i].c}">${hallArt(i, 70)}<span class="kick">${esc(hl.kicker)}</span><b class="serif">${esc(hl.name)}</b><span class="muted">${esc(HX[i].time)} · ${hallDone(hl)} of ${hl.ids.length} hung</span></button>`).join('')}</div>`;
+  <div class="grid3">${D.H.map((hl, i) => `<button class="hallcard" data-act="hall:${i}" style="--hc:${HX[i].c}">${hallArt(i, 70)}<span class="kick">${esc(hl.kicker)}</span><b class="serif">${esc(hl.name)}</b><span class="muted">${esc(HX[i].time)} · ${hallDone(hl)} of ${hl.ids.length} hung</span></button>`).join('')}</div>
+  ${gatherPanel()}`;
 }
 
 /* ---------- the welcome letter ---------- */
@@ -653,11 +658,12 @@ function viewWelcome() {
   <h2>A few promises</h2>
   <ul class="promises">
     <li>There are no deadlines and no streaks, and you can always save something for later.</li>
+    <li>Leah runs a weekly online gathering for members. It opens once five or more people opt in, and you can opt in from the map.</li>
     <li>Your words are private and saved as you go. Nobody else reads them.</li>
     <li>If it gets heavy, the <b>Need support now?</b> button is on every page.</li>
   </ul>
   <h2>Meet the Keeper</h2>
-  <p>A lantern glows in the corner of every page. That is the Keeper, a gentle guide who looks after the archive. The Keeper listens, asks one question at a time, helps you find your way, and can carry a note to the weekly gathering if you ask. The Keeper is an AI, not a person, therapist or crisis service. Your messages go to an AI service (Anthropic) to write each reply, and Nuanced Co. does not save your conversations. <a href="/privacy#archive">Privacy details</a>.</p>
+  <p>A lantern glows in the corner of every page. That is the Keeper, a gentle guide who looks after the archive. The Keeper listens, asks one question at a time, helps you find your way, and can carry a note to Leah for the weekly gathering if you ask. The Keeper is an AI, not a person, therapist or crisis service. Your messages go to an AI service (Anthropic) to write each reply, and Nuanced Co. does not save your conversations. <a href="/privacy#archive">Privacy details</a>.</p>
   <label class="consentrow"><input type="checkbox" id="kConsent" ${S.keeperOk ? 'checked' : ''}> Yes, I would like the Keeper to walk with me. I understand it is an AI guide.</label>
   <p class="big">Start in the Entrance Hall. It takes about half an hour and sets up everything else.</p>
   <div class="row"><button class="btn" data-act="welcomed">Show me the map</button><button class="btn ghost" data-act="lesson:0.1">Go straight to the Entrance Hall</button></div>
@@ -853,7 +859,7 @@ function raiseLights() {
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ($('ceremony') || $('finale'))) closeCeremony(); });
 
 /* ================= Version 5: the Keeper ================= */
-let K = [], keeperBusy = false, isAdmin = false, gatherItems = [];
+let K = [], keeperBusy = false, isAdmin = false, gatherItems = [], gOpt = { optedIn: false, count: 0, needed: 5, optins: [] };
 const firstName = () => { const n = (me && ((me.user_metadata && me.user_metadata.full_name) || me.name)) || ''; return n.split(' ')[0]; };
 const whereNow = () => S.view === 'lesson' ? `${D.H[S.hall].name}, lesson "${D.L[S.lesson].title}"` : S.view === 'hall' ? D.H[S.hall].name : ({ map: 'the castle map', study: 'the Study', treasury: 'the Treasury', opening: 'Opening Night', arrive: 'the front door', welcome: 'the welcome letter' }[S.view] || 'the archive');
 const lantern = (s = 28) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M16 2v4M11 6h10l2 4H9z" stroke="#2A1F1A" stroke-width="1.6" fill="#C4963E"/><rect x="9" y="10" width="14" height="16" rx="3" fill="#FFF3D6" stroke="#2A1F1A" stroke-width="1.6"/><path d="M16 14c3 3 3 6 0 9-3-3-3-6 0-9Z" fill="#E8A43E"/><path d="M8 26h16v3H8z" fill="#2A1F1A"/></svg>`;
@@ -863,7 +869,7 @@ function keeperInit() {
   document.body.appendChild(b);
   const p = document.createElement('aside'); p.id = 'keeper'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'kH'); p.hidden = true;
   document.body.appendChild(p);
-  api('/api/gathering').then((r) => { isAdmin = !!r.admin; gatherItems = r.items || []; if (isAdmin && S) side(); }).catch(() => {});
+  api('/api/gathering').then((r) => { isAdmin = !!r.admin; gatherItems = r.items || []; gOpt = { optedIn: !!r.optedIn, count: r.count || 0, needed: r.needed || 5, optins: r.optins || [] }; if (S) { side(); if (S.view === 'map') render(); } }).catch(() => {});
 }
 function keeperOpen(prefill) {
   const p = $('keeper'); p.hidden = false; document.body.classList.add('keeper-open');
@@ -919,6 +925,7 @@ async function keeperCarry(i, how) {
 }
 function viewGathering() {
   main.innerHTML = `<section class="panel"><span class="lbl">For Leah only</span><h2>Give someone a key</h2><p>Type a tester's or guest's email. They'll get "Your key to the Archive of You" from hello@nuancedco.com.au and choose their own password.</p><div class="row"><input type="email" id="invEm" placeholder="name@example.com" style="flex:1 1 240px"><button class="btn" data-act="invite">Send their key</button></div><span id="flash" class="resting" aria-live="polite"></span></section><div class="title"><span class="kick">For Leah only</span><h1>Notes for the gathering</h1><p class="intro">Notes members chose to send to the weekly circle. Anonymous notes have no name or email attached.</p></div>
+  <section class="panel"><span class="lbl">Weekly gathering opt-ins</span><h2>${gOpt.count} of ${gOpt.needed} opted in</h2><p>${gOpt.count >= gOpt.needed ? 'You have enough people to open the gathering. Email them the details when you are ready.' : 'The gathering opens once ' + gOpt.needed + ' members opt in.'}</p>${gOpt.optins.length ? `<ul>${gOpt.optins.map((o) => `<li>${esc(o.name || '')} ${esc(o.email || '')} · ${esc(new Date(o.at).toLocaleDateString('en-AU'))}</li>`).join('')}</ul>` : ''}</section>
   <div class="grid">${gatherItems.length ? gatherItems.map((g) => `<article class="treasure"><span class="lbl">${esc(new Date(g.at).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }))} · ${esc(g.from)}${g.email ? ' · ' + esc(g.email) : ''}</span><p>${esc(g.text)}</p><button class="link" data-act="gdel:${esc(g.key)}" style="align-self:flex-start">Remove</button></article>`).join('') : '<p class="panel muted">No notes yet.</p>'}</div>`;
 }
 document.addEventListener('click', async (ev) => {
@@ -931,8 +938,9 @@ document.addEventListener('click', async (ev) => {
   else if (a.startsWith('kchip:')) keeperSend(a.slice(6));
   else if (a.startsWith('kcarry:')) { const [, i, how] = a.split(':'); keeperCarry(+i, how); }
   else if (a.startsWith('gdel:')) { try { await api('/api/gathering?key=' + encodeURIComponent(a.slice(5)), { method: 'DELETE' }); gatherItems = gatherItems.filter((g) => g.key !== a.slice(5)); viewGathering(); } catch (e) {} }
+  else if (a === 'optin' || a === 'optout') { b.disabled = true; try { const r = await api('/api/gathering', { method: 'POST', body: JSON.stringify({ optin: a === 'optin', name: firstName() }) }); gOpt.optedIn = !!r.optedIn; gOpt.count = r.count || 0; gOpt.needed = r.needed || 5; } catch (e) {} render(); }
   else if (a === 'invite') { const em = $('invEm').value.trim(); if (!em) return; b.disabled = true; try { await api('/api/invite', { method: 'POST', body: JSON.stringify({ email: em }) }); $('flash').textContent = 'Key sent to ' + em + '. It can take a few minutes, and may land in spam.'; $('invEm').value = ''; } catch (e) { $('flash').textContent = 'That did not send. Check the email and try again.'; } b.disabled = false; }
-  else if (a === 'gathering') { try { const r = await api('/api/gathering'); gatherItems = r.items || []; } catch (e) {} S.view = 'gathering'; render(true); }
+  else if (a === 'gathering') { try { const r = await api('/api/gathering'); gatherItems = r.items || []; gOpt = { optedIn: !!r.optedIn, count: r.count || 0, needed: r.needed || 5, optins: r.optins || [] }; } catch (e) {} S.view = 'gathering'; render(true); }
 });
 
 /* ---------- phone menu ---------- */
