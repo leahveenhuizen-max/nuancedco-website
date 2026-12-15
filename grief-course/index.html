@@ -62,14 +62,19 @@
 .ax .pull{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(26px,3vw,32px);font-weight:600;line-height:1.3;color:var(--pur);border-left:5px solid var(--gold);padding:4px 0 4px 20px;margin:8px 0}
 .ax .ticks,.ax .dots,.ax .steps,.ax .hlist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:14px}
 .ax .ticks li{background:#FFFDF9;border-radius:14px;padding:18px 20px 18px 56px;position:relative}
-.ax .ticks li::before{content:'';position:absolute;left:20px;top:24px;width:20px;height:20px;border-radius:50%;background:var(--sage)}
+.ax .ticks li::before{content:'';position:absolute;left:16px;top:12px;width:26px;height:42px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2064%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2260%22%20rx%3D%2216%22%20ry%3D%224%22%20fill%3D%22%232A1F1A%22%20opacity%3D%22.35%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2222%22%20width%3D%2214%22%20height%3D%2238%22%20rx%3D%222%22%20fill%3D%22%23F6F1E9%22%20stroke%3D%22%234A3830%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M20%2022v-6%22%20stroke%3D%22%232A1F1A%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20class%3D%22%22%3E%3Cg%20class%3D%22flame%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%228%22%20rx%3D%2213%22%20ry%3D%2213%22%20fill%3D%22%23C4963E%22%20opacity%3D%22.25%22%2F%3E%3Cpath%20d%3D%22M20%200c6%207%206%2012%200%2017-6-5-6-10%200-17Z%22%20fill%3D%22%23C4963E%22%2F%3E%3Cpath%20d%3D%22M20%207c2%203%202%205%200%207-2-2-2-4%200-7Z%22%20fill%3D%22%23F6F1E9%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat center/contain}
 .ax .ticks b,.ax .steps b{display:block}
 .ax .dots li{padding-left:28px;position:relative}
-.ax .dots li::before{content:'';position:absolute;left:4px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.ax .dots li::before{content:'';position:absolute;left:0;top:0;width:19px;height:30px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2064%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2260%22%20rx%3D%2216%22%20ry%3D%224%22%20fill%3D%22%232A1F1A%22%20opacity%3D%22.35%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2222%22%20width%3D%2214%22%20height%3D%2238%22%20rx%3D%222%22%20fill%3D%22%23F6F1E9%22%20stroke%3D%22%234A3830%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M20%2022v-6%22%20stroke%3D%22%232A1F1A%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20class%3D%22%22%3E%3Cg%20class%3D%22flame%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%228%22%20rx%3D%2213%22%20ry%3D%2213%22%20fill%3D%22%23C4963E%22%20opacity%3D%22.25%22%2F%3E%3Cpath%20d%3D%22M20%200c6%207%206%2012%200%2017-6-5-6-10%200-17Z%22%20fill%3D%22%23C4963E%22%2F%3E%3Cpath%20d%3D%22M20%207c2%203%202%205%200%207-2-2-2-4%200-7Z%22%20fill%3D%22%23F6F1E9%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat center/contain}
 .ax .steps{counter-reset:s}
 .ax .steps li{counter-increment:s;background:#FFFDF9;border-radius:14px;padding:18px 20px 18px 74px;position:relative}
 .ax .steps li::before{content:counter(s);position:absolute;left:20px;top:18px;width:38px;height:38px;border-radius:50%;background:var(--pur);color:var(--cream);font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
 .ax .sub{margin-top:18px}
+.ax .ivy{display:block;width:100%;height:46px;margin:0}
+.ax .artrow{display:flex;flex-direction:row;gap:28px;align-items:center}
+.ax .artrow>div{flex:1 1 auto;display:flex;flex-direction:column;gap:12px}
+.ax .artrow>svg{flex:0 0 auto}
+@media (max-width:640px){.ax .artrow>svg.plant{width:90px;height:135px}.ax .artrow>svg.keeperart{width:64px;height:104px}.ax .artrow{gap:14px}}
 .ax .hlist li{display:grid;grid-template-columns:88px 1fr;gap:2px 16px;padding:14px 0;border-bottom:1px solid #D9CFBF}
 .ax .hlist span{grid-row:span 2;font-size:15px;font-weight:700;color:var(--mid);padding-top:3px}
 .ax .hlist b{font-size:20px}
@@ -77,6 +82,7 @@
 .ax .feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .ax .feat div{background:var(--cd);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px}
 .ax .feat p{font-size:17px}
+.ax .alt .feat div{background:#FFFDF9}
 .ax .feat .wide{grid-column:1/-1;background:#FFFDF9;border:2px solid var(--gold)}
 .ax .safe{background:#FFFDF9;border-left:5px solid var(--sage);border-radius:0 14px 14px 0;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
 .ax .safe p{font-size:17px}
@@ -129,6 +135,7 @@
 <g fill="#7A8C6E"><path d="M8 190c10-22 34-26 44-10-14 14-30 16-44 10Z"/><path d="M2 250c14-18 38-16 44 2-16 10-32 10-44-2Z"/><path d="M300 150c14-18 38-14 44 4-16 10-32 8-44-4Z"/><path d="M296 214c12-20 36-20 44-4-14 12-30 12-44 4Z"/></g>
  </svg>
 </div></section>
+<svg class="ivy" aria-hidden="true" viewBox="0 0 1600 70" preserveAspectRatio="xMidYMid slice"><path d="M0 18 L0 18.0 L80 23.8 L160 27.4 L240 27.6 L320 24.3 L400 18.6 L480 12.8 L560 8.8 L640 8.2 L720 11.2 L800 16.7 L880 22.7 L960 26.9 L1040 27.9 L1120 25.2 L1200 19.9 L1280 13.9 L1360 9.4 L1440 8.0 L1520 10.3 L1600 15.4" stroke="#4A5440" stroke-width="3" fill="none"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(8 18.0) rotate(-35)" fill="#4A5440"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(88 23.8) rotate(12)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(120 37.8) rotate(111) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(168 27.4) rotate(-11)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(248 27.6) rotate(-34)" fill="#4A5440"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(280 41.6) rotate(93) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(328 24.3) rotate(13)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(408 18.6) rotate(-10)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(440 32.6) rotate(115) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(488 12.8) rotate(-33)" fill="#4A5440"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(568 8.8) rotate(14)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(600 22.8) rotate(97) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(648 8.2) rotate(-9)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(728 11.2) rotate(-32)" fill="#4A5440"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(760 25.2) rotate(119) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(808 16.7) rotate(15)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(888 22.7) rotate(-8)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(920 36.7) rotate(101) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(968 26.9) rotate(-31)" fill="#4A5440"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1048 27.9) rotate(16)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1080 41.9) rotate(83) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1128 25.2) rotate(-7)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1208 19.9) rotate(-30)" fill="#4A5440"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1240 33.9) rotate(105) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1288 13.9) rotate(17)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1368 9.4) rotate(-6)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1400 23.4) rotate(87) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1448 8.0) rotate(-29)" fill="#4A5440"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1528 10.3) rotate(18)" fill="#7A8C6E"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1560 24.3) rotate(109) scale(.8)" fill="#7A8C6E" opacity=".85"/><path d="M0 0c6-10 18-10 22 0-4 10-16 12-22 0Z" transform="translate(1608 15.4) rotate(-5)" fill="#7A8C6E"/></svg>
 
 <section id="why"><div class="in narrow">
  <p class="kick">Why this course exists</p>
@@ -140,10 +147,11 @@
  <p>It gives the grief a place to go and a shape to follow, so you can work through it at your own pace, in your own words, without needing to explain yourself to anyone.</p>
 </div></section>
 
-<section><div class="in narrow">
- <p class="kick">More than a course</p>
+<section class="alt"><div class="in narrow">
+ <div class="artrow"><div><p class="kick">More than a course</p>
  <h2>A place that's yours to keep using</h2>
- <p>The lessons give you a path to follow. The archive around them is somewhere to come back to, long after the last hall.</p>
+ <p>The lessons give you a path to follow. The archive around them is somewhere to come back to, long after the last hall.</p></div>
+ <svg aria-hidden="true" class="plant" width="150" height="225" viewBox="0 0 200 300"><path d="M100 150V20" stroke="#4A5440" stroke-width="4"/><path d="M100 70c-24-16-48-12-58 6 20 10 42 10 58-6Z" fill="#7A8C6E"/><path d="M100 52c22-18 48-16 58 2-20 12-42 12-58-2Z" fill="#7A8C6E"/><path d="M100 96c18-12 38-8 44 6-16 8-32 8-44-6Z" fill="#7A8C6E"/><path d="M100 36c-16-14-34-14-42-2 14 8 30 8 42 2Z" fill="#7A8C6E"/><path d="M100 24c14-14 32-14 40-2-14 8-28 8-40 2Z" fill="#7A8C6E"/><path d="M82 118h36v26c22 12 34 32 34 58v80c0 8-6 14-14 14H62c-8 0-14-6-14-14v-80c0-26 12-46 34-58Z" fill="#F6F1E9" fill-opacity=".4" stroke="#4A3830" stroke-width="2.5"/><path d="M50 200h100v80c0 8-6 14-14 14H64c-8 0-14-6-14-14Z" fill="#7A8C6E" opacity=".3"/><path d="M62 150c-4 30-4 60 2 90" stroke="#F6F1E9" stroke-width="4" opacity=".6" fill="none" stroke-linecap="round"/><g stroke="#C4963E" fill="none" stroke-linecap="round"><path class="root" d="M100 150C98 190 86 220 74 262" stroke-width="2.5" stroke-dasharray="130" stroke-dashoffset="0"/><path class="root" d="M100 150C104 200 120 230 128 270" stroke-width="2.5" stroke-dasharray="130" stroke-dashoffset="0"/><path class="root" d="M100 150C100 200 100 240 102 282" stroke-width="2" stroke-dasharray="140" stroke-dashoffset="0"/><path class="root" d="M100 190C88 200 80 210 70 214M100 210C112 220 122 226 134 228" stroke-width="1.5" stroke-dasharray="80" stroke-dashoffset="0"/></g></svg></div>
  <ul class="ticks">
   <li><b>The Study.</b> A private journal you can write in any day, about anything, with a fresh prompt whenever you want one.</li>
   <li><b>Your exhibits.</b> Memories, old labels and moments from your life, kept in one place and re-captioned in your own words.</li>
@@ -152,7 +160,7 @@
  <p>Nothing expires, and you can download a copy of everything you've written whenever you like.</p>
 </div></section>
 
-<section class="alt"><div class="in narrow">
+<section><div class="in narrow">
  <h2>What you'll walk away with</h2>
  <ul class="ticks">
   <li><b>Names for what you lost.</b> The vague heaviness becomes specific things you can look at, one at a time.</li>
@@ -162,7 +170,7 @@
  </ul>
 </div></section>
 
-<section><div class="in narrow">
+<section class="alt"><div class="in narrow">
  <h2>Is it for me?</h2>
  <p>It's for you if you're an adult who is autistic, ADHD or AuDHD, and you were diagnosed (or came to self-identify) later in life. A formal diagnosis isn't required. You might recognise yourself in some of these:</p>
  <ul class="dots">
@@ -173,7 +181,7 @@
  </ul>
 </div></section>
 
-<section class="alt" id="inside"><div class="in narrow">
+<section id="inside"><div class="in narrow">
  <h2>How it works</h2>
  <ol class="steps">
   <li><b>Walk the halls.</b> Six halls set inside an old château, with 19 short lessons of 10 to 15 minutes each. Read them, or have them read aloud.</li>
@@ -191,7 +199,7 @@
  </ol>
 </div></section>
 
-<section><div class="in narrow">
+<section class="alt"><div class="in narrow">
  <h2>Made for the way your brain works</h2>
  <div class="feat">
   <div><h3>Go at your own pace</h3><p>No deadlines and no streaks. If something feels like too much, take a smaller step or save it for later.</p></div>
@@ -203,6 +211,15 @@
   <div class="wide"><h3>The Weekly Gathering with Leah (optional)</h3><p>Alongside the course, Leah runs a weekly online gathering where members share stories with others walking the same path. Each week you talk through the course content together, and it's your chance to ask the questions that came up for you. Prefer not to ask out loud? Send your question through the archive and Leah can read it out anonymously. It's a monthly membership of $29, separate from the course, and you can join from inside the archive. If you change your mind within 7 days of joining, you'll get your first month back, no reason needed.</p><p><b>Founding members:</b> the first five people to join get their first 3 months free. You'll get a reminder a week before your first payment. The gathering starts once those five places are taken.</p></div>
  </div>
 </div></section>
+
+<section><div class="in narrow"><div class="artrow keeperrow">
+ <svg class="keeperart" aria-hidden="true" viewBox="0 0 80 130" width="96" height="156"><path d="M40 0v18" stroke="#2A1F1A" stroke-width="2.5"/><circle cx="40" cy="22" r="5" fill="none" stroke="#2A1F1A" stroke-width="2.5"/><ellipse cx="40" cy="74" rx="38" ry="38" fill="#E8A43E" opacity=".28"/><path d="M22 34h36l6 10H16z" fill="#2A1F1A"/><path d="M20 44h40v56H20z" fill="#FFF3D6" opacity=".92"/><path d="M20 44h40v56H20z" fill="none" stroke="#2A1F1A" stroke-width="3"/><path d="M40 44v56M20 72h40" stroke="#2A1F1A" stroke-width="2" opacity=".5"/><path d="M40 56c9 10 9 19 0 28-9-9-9-18 0-28Z" fill="#E8A43E"/><path d="M40 66c4 5 4 9 0 13-4-4-4-8 0-13Z" fill="#FFF3D6"/><path d="M16 100h48l-6 10H22z" fill="#2A1F1A"/></svg>
+ <div>
+  <p class="kick">Your guide through the castle</p>
+  <h2>Meet the Keeper</h2>
+  <p>The Keeper looks after the archive and anyone walking through it. When an activity feels hard, it can help you work out what's sitting underneath, or simply listen. It's an AI guide, clearly labelled as one, and you choose whether to use it.</p>
+ </div>
+</div></div></section>
 
 <section class="alt"><div class="in narrow meet">
  <img src="/leah-headshot-warm.jpg" alt="Leah Veenhuizen, smiling" loading="lazy">
