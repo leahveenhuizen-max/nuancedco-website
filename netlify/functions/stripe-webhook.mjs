@@ -4,16 +4,21 @@
 //   2. Netlify Identity emails them a link to choose their password (the "recovery" email template,
 //      worded as "Your key to the Archive of You"),
 //   3. they are added to the MailerLite group "Archive of You members", which starts the curator letters.
+// When someone subscribes to the Weekly Gathering (payment links with metadata product=weekly-gathering),
+// they are recorded in Netlify Blobs (gsub/<subscription>) and added to "Weekly Gathering members".
 // Older course payment links still map to their MailerLite groups so nothing is lost.
 // Netlify environment variables: STRIPE_WEBHOOK_SECRET, MAILERLITE_API_KEY, ARCHIVE_PAYMENT_LINKS (comma separated plink_ ids)
 import crypto from 'node:crypto';
 import { admin, getIdentityConfig } from '@netlify/identity';
+import { getStore } from '@netlify/blobs';
 
 const OLD_GROUPS = {
   plink_1UcHsgS8QGR6JGvqaDyLkeyL: 'Grief course - full',
   plink_1UcHsiS8QGR6JGvqoUKcrUnT: 'Grief course - lessons only',
 };
 const ARCHIVE_GROUP = 'Archive of You members';
+const GATHERING_GROUP = 'Weekly Gathering members';
+const store = () => getStore({ name: 'archive-of-you', region: 'ap-southeast-2', consistency: 'strong' });
 const ML = 'https://connect.mailerlite.com/api';
 
 function validSignature(payload, header, secret) {
@@ -86,6 +91,13 @@ export default async (req) => {
     return new Response('Invalid signature', { status: 400 });
   }
   const event = JSON.parse(payload);
+  if (event.type === 'customer.subscription.deleted') {
+    const sub = event.data.object;
+    if ((sub.metadata || {}).product !== 'weekly-gathering') return new Response('Ignored', { status: 200 });
+    const k = `gsub/${sub.id}`, cur = await store().get(k, { type: 'json' });
+    if (cur) await store().setJSON(k, { ...cur, status: 'cancelled', ended: new Date().toISOString() });
+    return new Response('OK', { status: 200 });
+  }
   if (event.type !== 'checkout.session.completed') return new Response('Ignored', { status: 200 });
 
   const s = event.data.object;
@@ -95,6 +107,13 @@ export default async (req) => {
 
   const archiveLinks = String(process.env.ARCHIVE_PAYMENT_LINKS || '').split(',').map((x) => x.trim()).filter(Boolean);
   try {
+    if ((s.metadata || {}).product === 'weekly-gathering') {
+      const tier = (s.metadata || {}).tier === 'founding' ? 'founding' : 'standard';
+      await store().setJSON(`gsub/${s.subscription || s.id}`, { email: email.toLowerCase(), name, tier, status: 'active', at: new Date().toISOString(), subscription: s.subscription || '' });
+      await addToGroup(email, name, GATHERING_GROUP);
+      console.log('Gathering member added', tier);
+      return new Response('OK', { status: 200 });
+    }
     if (archiveLinks.includes(s.payment_link)) {
       if (s.payment_status && s.payment_status !== 'paid') return new Response('Not paid yet', { status: 200 });
       await grantArchive(email, name, s.id);

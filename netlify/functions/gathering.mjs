@@ -15,11 +15,17 @@ export default async (req) => {
   if (req.method === 'GET') {
     const { blobs: ob } = await store().list({ prefix: 'optin/' });
     const optedIn = ob.some((b) => b.key === `optin/${user.id}`);
-    if (!isAdmin(user)) return json({ admin: false, optedIn, count: ob.length, needed: NEEDED });
+    const { blobs: sb } = await store().list({ prefix: 'gsub/' });
+    const subs = (await Promise.all(sb.map((b) => store().get(b.key, { type: 'json' })))).filter(Boolean);
+    const founding = subs.filter((x) => x.tier === 'founding').length;
+    const me = String(user.email || '').toLowerCase();
+    const member = subs.some((x) => x.email === me && x.status === 'active');
+    const sub = { member, foundingLeft: Math.max(0, NEEDED - founding), active: subs.filter((x) => x.status === 'active').length };
+    if (!isAdmin(user)) return json({ admin: false, optedIn, count: ob.length, needed: NEEDED, ...sub });
     const { blobs } = await store().list({ prefix: 'gathering/' });
     const items = (await Promise.all(blobs.map(async (b) => ({ key: b.key, ...(await store().get(b.key, { type: 'json' })) })))).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
     const optins = (await Promise.all(ob.map((b) => store().get(b.key, { type: 'json' })))).filter(Boolean).sort((a, b) => (a.at || '').localeCompare(b.at || ''));
-    return json({ admin: true, items, optedIn, count: ob.length, needed: NEEDED, optins });
+    return json({ admin: true, items, optedIn, count: ob.length, needed: NEEDED, optins, ...sub, subs: subs.sort((a, b) => (a.at || '').localeCompare(b.at || '')) });
   }
   if (!sameOrigin(req)) return json({ error: 'Forbidden' }, 403);
   if (req.method === 'POST') {
